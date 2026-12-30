@@ -15,6 +15,7 @@ import { WorksheetMediaUpload } from "./WorksheetMediaUpload";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { useWorksheetViewer } from "./ProtectedWorksheet";
 import styles from "./WorksheetLibrary.module.css";
+import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 
 const text = (locale: Locale, he: string, ar: string) => locale === "he" ? he : ar;
 const label = (row: FilterGroup | FilterOption, locale: Locale) => localized(row, "label", locale);
@@ -37,13 +38,17 @@ type FilterPanelProps = {
 };
 
 function FilterPanel({ locale, groups, resultCount, selectedFor, onOption, onClear, hasActiveFilters }: FilterPanelProps) {
+  /* Optimistic UI: the chosen value shows immediately, before the URL
+     state round-trips back into the list. */
+  const [pending, setPending] = useState<Record<string, string>>({});
+  const valueFor = (group: FilterGroup) => pending[group.key] ?? selectedFor(group);
   return (
     <section className={styles.filterPanel} aria-label={text(locale, "סינון דפי עבודה", "تصفية أوراق العمل")}>
       <div className={styles.discoveryFilters}>
         {groups.map((group) => (
           <label key={group.id}>
             {label(group, locale)}
-            <select value={selectedFor(group)} onChange={(event) => onOption(group, event.target.value)}>
+            <select value={valueFor(group)} data-pending={pending[group.key] !== undefined && pending[group.key] !== selectedFor(group) ? "true" : undefined} onChange={(event) => { setPending((current) => ({ ...current, [group.key]: event.target.value })); onOption(group, event.target.value); }}>
               <option value="">{group.key === "stage" ? text(locale, "כל השלבים", "كل المراحل") : text(locale, "כל הקבוצות", "كل المجموعات")}</option>
               {group.options.map((option) => <option key={option.id} value={option.key}>{label(option, locale)}</option>)}
             </select>
@@ -52,7 +57,7 @@ function FilterPanel({ locale, groups, resultCount, selectedFor, onOption, onCle
       </div>
       <div className={styles.filterPanelFooter} role="status">
         <b>{locale === "he" ? `נמצאו ${resultCount} דפי עבודה` : `تم العثور على ${resultCount} أوراق عمل`}</b>
-        {hasActiveFilters && <button type="button" onClick={onClear}>{text(locale, "נקה סינון", "مسح التصفية")}</button>}
+        {hasActiveFilters && <button type="button" onClick={() => { setPending({}); onClear(); }}>{text(locale, "נקה סינון", "مسح التصفية")}</button>}
       </div>
     </section>
   );
@@ -85,9 +90,25 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
     });
   }).sort((a, b) => {
     const sort = params.get("sort");
+    if (sort === "newest") return b.created_at.localeCompare(a.created_at);
     if (sort === "oldest") return a.created_at.localeCompare(b.created_at);
     if (sort === "alpha") return localized(a, "title", locale).localeCompare(localized(b, "title", locale), locale);
-    return b.created_at.localeCompare(a.created_at);
+    /* Default: pedagogical order — movement group, then stage, then the
+       curated sort_order — so the library follows the method's progression
+       instead of upload date. */
+    const rank = (worksheet: Worksheet, key: string) => {
+      const group = groups.find((item) => item.key === key);
+      if (!group) return Number.MAX_SAFE_INTEGER;
+      const ids = data.worksheetOptionIds[worksheet.id] || [];
+      const option = group.options.find((item) => ids.includes(item.id));
+      return option ? option.sort_order : Number.MAX_SAFE_INTEGER;
+    };
+    return (
+      rank(a, "letter-group") - rank(b, "letter-group") ||
+      rank(a, "stage") - rank(b, "stage") ||
+      a.sort_order - b.sort_order ||
+      localized(a, "title", locale).localeCompare(localized(b, "title", locale), locale)
+    );
   }), [data, groups, params, locale]);
   const clearFilters = () => {
     const next = new URLSearchParams(params.toString());
@@ -100,23 +121,28 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
     <div className={`page-shell container ${styles.library}`}>
       <PageHomeNavigation locale={locale} />
       <PageIntro eyebrow={text(locale, "ספריית תרגול", "مكتبة التدريب")} title={text(locale, "דפי עבודה", "أوراق عمل")} description={text(locale, "מצאו דף תרגול לפי קבוצת אותיות ושלב.", "اعثروا على ورقة تدريب حسب مجموعة الحروف والمرحلة.")} />
+      {AUTH_GATE_ENABLED ? (
+        <p className="access-note"><b>{text(locale, "פתוח לקריאה:", "مفتوح للقراءة:")}</b>{text(locale, "כל ההדרכה המקצועית באתר.", "كل الإرشاد المهني في الموقع.")}<b>{text(locale, "לאחר התחברות:", "بعد تسجيل الدخول:")}</b>{text(locale, "צפייה, הורדה והדפסה של דפי העבודה.", "عرض أوراق العمل وتنزيلها وطباعتها.")}</p>
+      ) : (
+        <p className="access-note"><b>{text(locale, "פתוח לכולם:", "مفتوح للجميع:")}</b>{text(locale, "כל ההדרכה המקצועית ודפי העבודה — צפייה, הורדה והדפסה בלי התחברות.", "كل الإرشاد المهني وأوراق العمل — عرض وتنزيل وطباعة دون تسجيل دخول.")}</p>
+      )}
       <FilterPanel locale={locale} groups={groups} resultCount={filtered.length} selectedFor={selectedFor} onOption={setGroup} onClear={clearFilters} hasActiveFilters={hasActiveFilters} />
-      <div className={styles.resultBar}><select value={params.get("sort") || "newest"} onChange={(event) => { const next = new URLSearchParams(params.toString()); next.set("sort", event.target.value); setParams(next); }}><option value="newest">{text(locale, "החדשים ביותר", "الأحدث")}</option><option value="oldest">{text(locale, "הישנים ביותר", "الأقدم")}</option><option value="alpha">{text(locale, "א-ב", "أ-ي")}</option></select></div>
+      <div className={styles.resultBar}><select aria-label={text(locale, "מיון דפי עבודה", "ترتيب أوراق العمل")} value={params.get("sort") || "pedagogical"} onChange={(event) => { const next = new URLSearchParams(params.toString()); if (event.target.value === "pedagogical") next.delete("sort"); else next.set("sort", event.target.value); setParams(next); }}><option value="pedagogical">{text(locale, "לפי סדר הלמידה", "حسب تسلسل التعلّم")}</option><option value="newest">{text(locale, "החדשים ביותר", "الأحدث")}</option><option value="oldest">{text(locale, "הישנים ביותר", "الأقدم")}</option><option value="alpha">{text(locale, "א-ב", "أ-ي")}</option></select></div>
       <div className={styles.grid} style={{ "--desktop-columns": data.columns } as CSSProperties}>
         {filtered.map((worksheet) => {
           const labels = (data.worksheetOptionIds[worksheet.id] || []).map((id) => optionById.get(id)).filter(Boolean).map((option) => label(option!, locale));
           const previewLabel = text(locale, "צפייה בדף העבודה", "عرض ورقة العمل");
           const title = localized(worksheet, "title", locale);
           return <article className={`${styles.card} cms-editable-card`} key={worksheet.id}>{editing && isAdmin && !worksheet.bundled && <div className="inline-card-controls" style={{ display: "flex" }}><button type="button" onClick={() => setEditor(worksheet)} aria-label={text(locale, "עריכת דף עבודה", "تحرير ورقة عمل")}><Pencil size={16} /></button><button type="button" onClick={() => { setDeleteFile(true); setConfirm(worksheet); }} aria-label={text(locale, "מחיקת דף עבודה", "حذف ورقة عمل")}><Trash2 size={16} /></button></div>}
-            <button type="button" className={styles.preview} disabled={!worksheet.has_file} onClick={() => open(worksheet.id, title)} aria-label={previewLabel}>
+            <button type="button" className={styles.preview} disabled={!worksheet.has_file} onClick={() => open(worksheet.id, title, false, worksheet.thumbnail_url)} aria-label={previewLabel}>
               {worksheet.thumbnail_url
                   ? <img src={worksheet.thumbnail_url} alt="" loading="lazy" />
                   : <><FileText size={40} /><span>PDF</span></>}
             </button>
             <div className={styles.badges}>{labels.map((value) => <span className={styles.badge} key={value}>{value}</span>)}</div><h2>{localized(worksheet, "title", locale)}</h2><p>{localized(worksheet, "description", locale)}</p>
             {worksheet.has_file && <div className={styles.cardActions}>
-              <button type="button" className="card-link" onClick={() => open(worksheet.id, title)}>{text(locale, "צפייה", "عرض")}</button>
-              <button type="button" className="card-link" onClick={() => open(worksheet.id, title, true)}>{text(locale, "הדפסה", "طباعة")}</button>
+              <button type="button" className="card-link" onClick={() => open(worksheet.id, title, false, worksheet.thumbnail_url)}>{text(locale, "צפייה", "عرض")}</button>
+              <button type="button" className="card-link" onClick={() => open(worksheet.id, title, true, worksheet.thumbnail_url)}>{text(locale, "הדפסה", "طباعة")}</button>
             </div>}
           </article>;
         })}

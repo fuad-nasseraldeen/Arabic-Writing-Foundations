@@ -28,7 +28,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const d = t(locale);
   return {
-    title: d.brand,
+    title: { default: d.brand, template: `%s | ${d.brand}` },
     description:
       locale === "he"
         ? "מדריך מקצועי לקדם־כתיבה וכתיבת אותיות בערבית."

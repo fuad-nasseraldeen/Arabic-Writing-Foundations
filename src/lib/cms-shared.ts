@@ -9,7 +9,17 @@ const legacyPublicRoots = new Set([
   "about",
   "skills",
   "strategies",
+  "daily-writing",
+  "login",
 ]);
+
+/* Old CMS cards may still point at retired slugs; map them to live routes
+ * instead of letting visitors land on a 404. */
+const legacyAliases: Record<string, string> = {
+  daily: "daily-writing",
+  inspiration: "daily-writing",
+  tip: "weekly-tip",
+};
 
 /**
  * Converts only known legacy public CMS destinations to the locale-aware
@@ -28,7 +38,15 @@ export function resolveInternalHref(href: string, locale: Locale): string {
   if (!pathname.startsWith("/")) return value;
 
   const segments = pathname.split("/").filter(Boolean);
+  if (
+    (segments[0] === "he" || segments[0] === "ar") &&
+    segments[1] &&
+    legacyAliases[segments[1]]
+  )
+    return `/${segments[0]}/${legacyAliases[segments[1]]}${suffix}`;
   if (segments[0] === "he" || segments[0] === "ar") return value;
+  if (segments[0] && legacyAliases[segments[0]])
+    return `/${locale}/${legacyAliases[segments[0]]}${suffix}`;
   if (segments[0] && legacyPublicRoots.has(segments[0]))
     return `/${locale}/${segments.join("/")}${suffix}`;
   return value;

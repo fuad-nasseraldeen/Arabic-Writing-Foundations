@@ -108,8 +108,19 @@ const cachedDesignSettings = unstable_cache(
   ["active-design-settings"],
   { revalidate: 300, tags: ["theme"] },
 );
-export async function getDesignSettings() {
-  return cachedDesignSettings();
+export async function getDesignSettings(): Promise<DesignSettings> {
+  try {
+    return await cachedDesignSettings();
+  } catch {
+    /* The shell (and especially the 404 page) must render even if the
+       CMS is unreachable — fall back to the default theme. */
+    return {
+      themeKey: "original",
+      textScale: "normal",
+      fontPreset: normalizeFontPreset(""),
+      accentPreset: defaultAccentPreset,
+    };
+  }
 }
 export async function getActiveTheme() {
   return (await getDesignSettings()).themeKey;

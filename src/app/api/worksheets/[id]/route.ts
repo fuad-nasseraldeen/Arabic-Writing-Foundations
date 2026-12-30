@@ -4,12 +4,17 @@ import { createClient as createStorageClient } from "@supabase/supabase-js";
 import { getCurrentUser } from "@/lib/auth";
 import { bundledWorksheetPath, groupPrintDocumentIds } from "@/lib/bundled-worksheets";
 import { createClient } from "@/lib/supabase/server";
+import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 import { resolveWorksheetPath, worksheetBucket } from "@/lib/worksheet-storage";
 
 const headers = { "Cache-Control": "private, no-store" };
 const expiresIn = 60;
 
 function canAccessWorksheet(user: Awaited<ReturnType<typeof getCurrentUser>>) {
+  // Temporary open access (see feature-flags.ts): while the auth gate is
+  // off, anonymous visitors may view/download/print worksheets, including
+  // group printing. Signed URLs are still minted server-side only.
+  if (!AUTH_GATE_ENABLED) return true;
   return Boolean(user && !user.is_anonymous);
 }
 

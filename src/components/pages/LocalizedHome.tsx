@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Layers, ListOrdered, NotebookPen, Search } from "lucide-react";
+import { ArrowLeft, NotebookPen } from "lucide-react";
+import { MovementGroupStrip, MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import { t } from "@/i18n/dictionaries";
@@ -36,10 +37,10 @@ export async function LocalizedHome({
 }) {
   const dictionary = t(locale);
   const { home } = dictionary;
-  const modes = [
-    { view: "letter", title: home.byLetter, description: home.letterDescription, Icon: Search },
-    { view: "group", title: home.byGroup, description: home.groupDescription, Icon: Layers },
-    { view: "stage", title: home.byStage, description: home.stageDescription, Icon: ListOrdered },
+  const modes: Array<{ view: string; title: string; description: string; motif: MovementGroupId }> = [
+    { view: "letter", title: home.byLetter, description: home.letterDescription, motif: "egg" },
+    { view: "group", title: home.byGroup, description: home.groupDescription, motif: "wheel" },
+    { view: "stage", title: home.byStage, description: home.stageDescription, motif: "rain" },
   ];
   const { sections, items } = await getPageCms("home", isAdmin);
   const byKey = (key: string) =>
@@ -107,6 +108,8 @@ export async function LocalizedHome({
         </div>
       </section>
 
+      <MovementGroupStrip locale={locale} />
+
       {features && (
         <section id="guide" className="feature-section container cms-section" data-scroll-enter>
           <InlineSectionEditor locale={locale} section={features} />
@@ -148,11 +151,11 @@ export async function LocalizedHome({
             className="explore-grid home-explore-grid cms-card-grid"
             style={explore ? gridStyle(explore) : undefined}
           >
-            {modes.map(({ view, title, description, Icon }) => (
+            {modes.map(({ view, title, description, motif }) => (
               <article key={view} className={`cms-card cms-card--interactive home-explore-card home-explore-card--${view}`}>
                 <Link className="cms-card__surface" href={`/${locale}/letters?view=${view}`}>
                   <div className="cms-card__main">
-                    <span className="home-explore-card__icon"><Icon size={24} aria-hidden="true" /></span>
+                    <span className="home-explore-card__icon"><MovementMotif group={motif} size={44} /></span>
                     <h3 className="card-content__title">{title}</h3>
                     <p>{description}</p>
                   </div>

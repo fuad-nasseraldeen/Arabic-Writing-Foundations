@@ -1,2 +1,13 @@
-import styles from "./loading.module.css";
-export default function Loading(){return <div className={`container ${styles.shell}`} aria-hidden="true"><span className={styles.line}/><span className={styles.line}/><div className={styles.cards}><i className={styles.block}/><i className={styles.block}/><i className={styles.block}/></div></div>}
+export default function Loading() {
+  return (
+    <div className="container skeleton-shell" role="status" aria-label="טוען…">
+      <span className="skeleton skeleton--title" aria-hidden="true" />
+      <span className="skeleton skeleton--line" aria-hidden="true" />
+      <div className="skeleton--cards" aria-hidden="true">
+        <span className="skeleton skeleton--card" />
+        <span className="skeleton skeleton--card" />
+        <span className="skeleton skeleton--card" />
+      </div>
+    </div>
+  );
+}

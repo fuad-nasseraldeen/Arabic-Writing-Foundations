@@ -8,6 +8,8 @@ import { t } from "@/i18n/dictionaries";
 import { createClient } from "@/lib/supabase/client";
 import { startNavigationProgress } from "@/components/navigation/NavigationProgress";
 import { useAuth, type HeaderUser } from "@/components/auth/AuthProvider";
+import { hapticTap } from "@/lib/haptics";
+import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 export function Brand({ locale, onNavigate }: { locale: Locale; onNavigate?: () => void }) {
   const d = t(locale);
   return (
@@ -133,6 +135,7 @@ export function Header({
               type="button"
               className={`nav-action-control ${locale === "he" ? "active" : ""}`}
               onClick={() => switchTo("he")}
+              aria-pressed={locale === "he"}
             >
               עברית
             </button>
@@ -141,6 +144,7 @@ export function Header({
               type="button"
               className={`nav-action-control ${locale === "ar" ? "active" : ""}`}
               onClick={() => switchTo("ar")}
+              aria-pressed={locale === "ar"}
             >
               العربية
             </button>
@@ -180,15 +184,15 @@ export function Header({
                 </div>
               )}
             </div>
-          ) : (
+          ) : AUTH_GATE_ENABLED ? (
             <Link className="login-link nav-action-control" href={`/${locale}/login`}>
               {d.auth.login}
             </Link>
-          )}
+          ) : null}
           <button
             type="button"
             className="icon-button menu nav-action-control"
-            onClick={() => setOpen((current) => !current)}
+            onClick={() => { hapticTap(); setOpen((current) => !current); }}
             aria-expanded={open}
             aria-controls="mobile-navigation"
             aria-label={
@@ -211,6 +215,7 @@ export function Header({
           className="mobile-nav"
           aria-label={locale === "he" ? "ניווט בנייד" : "التنقل على الهاتف"}
         >
+          <span className="sheet-grabber" aria-hidden="true" />
           {links.map((key, i) => {
             const current = isCurrent(hrefs[i]);
             return (
@@ -226,11 +231,11 @@ export function Header({
             );
           })}
           <div className="language-switch">
-            <button type="button" onClick={() => switchTo("he")}>
+            <button type="button" aria-pressed={locale === "he"} onClick={() => switchTo("he")}>
               עברית
             </button>
             <span>|</span>
-            <button type="button" onClick={() => switchTo("ar")}>
+            <button type="button" aria-pressed={locale === "ar"} onClick={() => switchTo("ar")}>
               العربية
             </button>
           </div>

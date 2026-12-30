@@ -1,0 +1,47 @@
+/*
+ * Design tokens — single source of truth for the site's visual system.
+ * Colours themselves stay CMS-themeable (ThemeTokens injects --color-*);
+ * everything structural lives here: radius, spacing rhythm, motion,
+ * safe-area insets and the six movement-group colours.
+ * Palette rule (anti-slop pass): two base colours (deep green + warm
+ * cream, via the CMS theme) and one accent (terracotta). No purple
+ * gradients anywhere.
+ */
+:root {
+  /* Unified corner radius scale */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Spacing rhythm */
+  --space-section: clamp(2.5rem, 7vw, 4.5rem);
+  --space-card: clamp(1rem, 3vw, 1.5rem);
+
+  /* Spring-like motion (physics feel, not linear) */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.4, 1);
+  --ease-spring-soft: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --motion-sheet: 420ms;
+  --motion-press: 120ms;
+
+  /* Safe areas (notch / home indicator) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-start: env(safe-area-inset-right, 0px);
+  --safe-end: env(safe-area-inset-left, 0px);
+
+  /* The one accent */
+  --color-terracotta: #b4633a;
+  --color-terracotta-soft: #f3e2d6;
+
+  /* Six movement groups — one colour each, used by motifs and chips */
+  --group-rain: #3e6e8e;
+  --group-wheel: #7a5c2e;
+  --group-soup: #b4633a;
+  --group-slide: #4c7a57;
+  --group-butterfly: #8a4f6d;
+  --group-egg: #5d6b35;
+
+  /* Notebook ruling used instead of extra shadows/gradients */
+  --ruling-line: color-mix(in srgb, var(--color-accent-border, #5f9189), transparent 72%);
+}

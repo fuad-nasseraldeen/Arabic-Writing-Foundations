@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Alef,
   Amiri,
@@ -10,8 +10,10 @@ import {
   Playpen_Sans_Hebrew,
 } from "next/font/google";
 import "./globals.css";
+import "./design-tokens.css";
 import "./interactions.css";
 import "./button-shape.css";
+import "./app-feel.css";
 import { ThemeTokens } from "@/components/cms/ThemeTokens";
 import { getDesignSettings } from "@/lib/cms";
 const amiri = Amiri({ subsets: ["arabic"], weight: ["400", "700"], variable: "--font-amiri", display: "swap" });
@@ -57,6 +59,13 @@ const cairo = Cairo({
   variable: "--font-cairo",
   display: "swap",
 });
+/* viewport-fit=cover lets safe-area insets work around the notch */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#173f34",
+};
 export const metadata: Metadata = {
   title: "קדם־כתיבה בערבית | מדריך מקצועי",
   description:

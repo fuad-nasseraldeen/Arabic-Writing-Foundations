@@ -12,6 +12,7 @@ import { ArabicLetterSearch } from "./ArabicLetterSearch";
 import { LetterBackToTop } from "./LetterBackToTop";
 import { rainStages } from "./rain-materials";
 import styles from "./LetterGroupsPage.module.css";
+import { MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
 
 const groups = [
   ...letterGroups,
@@ -70,11 +71,12 @@ export async function LetterGroupsPage({
       {byLetter && <ArabicLetterSearch locale={locale} groups={groups} />}
       {fullView && <LetterGroupSearch locale={locale} groups={groups} />}
       {(fullView || byGroup || byStage) && (
-        <nav className={styles.readerActions} aria-label={isHe ? "בחירת קבוצה" : "اختيار المجموعة"}>
+        <nav className={`${styles.readerActions} group-nav-sticky`} aria-label={isHe ? "בחירת קבוצה" : "اختيار المجموعة"}>
           {fullView && group && <Link href={root}>{allLabel}</Link>}
           {groups.filter((item) => !byStage || item.id !== "overview").map((item) => (
             <Link key={item.id} href={`${viewRoot}${fullView ? "?" : "&"}group=${item.id}`}
               aria-current={group?.id === item.id ? "page" : undefined}>
+              {item.id !== "overview" && <MovementMotif group={item.id as MovementGroupId} size={34} />}
               {item[locale]}
             </Link>
           ))}
