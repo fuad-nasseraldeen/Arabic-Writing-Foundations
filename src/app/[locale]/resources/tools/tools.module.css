@@ -42,7 +42,7 @@
   color: white;
   font-weight: 700;
 }
-.panel button, .steps a {
+.panel .actions a, .steps a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -57,7 +57,7 @@
   cursor: pointer;
 }
 .panel a:hover, .panel button:hover { text-decoration: underline; color: #103e32; }
-.panel .actions button,
+.panel .actions a,
 .panel:has(.steps) :is(a, button) {
   background: transparent;
   box-shadow: none;
@@ -67,14 +67,14 @@
   text-underline-offset: .25em;
   -webkit-tap-highlight-color: transparent;
 }
-.panel .actions button:is(:active, :focus-visible),
+.panel .actions a:is(:active, :focus-visible),
 .panel:has(.steps) :is(a, button):is(:active, :focus-visible) {
   color: #103e32;
   font-weight: 700;
   text-decoration: underline;
 }
 @media (hover: hover) {
-  .panel .actions button:hover,
+  .panel .actions a:hover,
   .panel:has(.steps) :is(a, button):hover { color: #103e32; font-weight: 700; text-decoration: underline; }
 }
 @media (max-width: 850px) {

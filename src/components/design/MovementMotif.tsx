@@ -1,6 +1,3 @@
-import Link from "next/link";
-import type { Locale } from "@/i18n/config";
-
 /**
  * The site's visual identity comes from the method itself: each of the
  * six movement groups gets one hand-drawn-feel SVG motif (single stroke
@@ -14,21 +11,6 @@ export type MovementGroupId =
   | "slide"
   | "butterfly"
   | "egg";
-
-export const movementGroups: Array<{
-  id: MovementGroupId;
-  he: string;
-  ar: string;
-  letters: string;
-  sample: string;
-}> = [
-  { id: "rain", he: "קבוצת הגשם", ar: "مجموعة المطر", letters: "ا ب ت ث ك ل", sample: "ا" },
-  { id: "wheel", he: "קבוצת הגלגל", ar: "مجموعة العجلة", letters: "م و ه ف ق", sample: "م" },
-  { id: "soup", he: "קבוצת המרקיה", ar: "مجموعة صحن الشوربة", letters: "س ش ن", sample: "س" },
-  { id: "slide", he: "קבוצת המגלשה", ar: "مجموعة الزحليقة", letters: "د ذ ر ز", sample: "ر" },
-  { id: "butterfly", he: "קבוצת הפרפר", ar: "مجموعة الفراشة", letters: "ج ح خ ع غ ي", sample: "ج" },
-  { id: "egg", he: "קבוצת הביצה", ar: "مجموعة البيضة", letters: "ص ض ط ظ", sample: "ص" },
-];
 
 const paths: Record<MovementGroupId, React.ReactNode> = {
   /* rain: vertical strokes falling to the baseline */
@@ -107,40 +89,5 @@ export function MovementMotif({
       <path className="movement-motif__baseline" d="M6 46h56" strokeWidth="1.4" />
       {paths[group]}
     </svg>
-  );
-}
-
-/** The six groups as one editorial strip — motif, big letterform, name. */
-export function MovementGroupStrip({ locale }: { locale: Locale }) {
-  const he = locale === "he";
-  return (
-    <section className="group-strip container" aria-label={he ? "שש קבוצות התנועה" : "مجموعات الحركة الست"}>
-      <div className="group-strip__head">
-        <h2>{he ? "שש קבוצות תנועה, לא סדר האלף־בית" : "ست مجموعات حركة، لا ترتيب الأبجدية"}</h2>
-        <p>
-          {he
-            ? "האותיות נלמדות לפי התנועה שהיד עושה: קווים יורדים, עיגולים, קערות ומגלשות. בחרו קבוצה כדי לראות את הרצף והדפים שלה."
-            : "تُتعلَّم الحروف بحسب حركة اليد: خطوط نازلة، دوائر، أطباق ومنزلقات. اختاروا مجموعة لعرض تسلسلها وأوراقها."}
-        </p>
-      </div>
-      <div className="group-strip__grid">
-        {movementGroups.map((group) => (
-          <Link
-            key={group.id}
-            className={`group-tile group-tile--${group.id}`}
-            href={`/${locale}/letters?group=${group.id}`}
-          >
-            <MovementMotif group={group.id} />
-            <span className="group-tile__letter" lang="ar" aria-hidden="true">
-              {group.sample}
-            </span>
-            <span className="group-tile__name">{he ? group.he : group.ar}</span>
-            <span className="group-tile__letters" lang="ar">
-              {group.letters}
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }

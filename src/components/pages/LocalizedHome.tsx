@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ObservationButton } from "./ObservationButton";
 import { ArrowLeft } from "lucide-react";
-import { MovementGroupStrip, MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
+import { MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import { t } from "@/i18n/dictionaries";
@@ -112,8 +112,6 @@ export async function LocalizedHome({
           </div>
         </div>
       </section>
-
-      <MovementGroupStrip locale={locale} />
 
       {features && (
         <section id="guide" className="feature-section container cms-section" data-scroll-enter>

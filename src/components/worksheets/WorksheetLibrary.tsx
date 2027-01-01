@@ -17,7 +17,6 @@ import { DownloadButton } from "@/components/worksheets/DownloadButton";
 import { OriginalPreview } from "@/components/worksheets/OriginalPreview";
 import { useWorksheetViewer } from "./ProtectedWorksheet";
 import styles from "./WorksheetLibrary.module.css";
-import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 
 const text = (locale: Locale, he: string, ar: string) => locale === "he" ? he : ar;
 const label = (row: FilterGroup | FilterOption, locale: Locale) => localized(row, "label", locale);
@@ -119,11 +118,6 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
     <div className={`page-shell container ${styles.library}`}>
       <PageHomeNavigation locale={locale} />
       <PageIntro eyebrow={text(locale, "ספריית תרגול", "مكتبة التدريب")} title={text(locale, "דפי עבודה", "أوراق عمل")} description={text(locale, "מצאו דף תרגול לפי קבוצת אותיות ושלב.", "اعثروا على ورقة تدريب حسب مجموعة الحروف والمرحلة.")} />
-      {AUTH_GATE_ENABLED ? (
-        <p className="access-note"><b>{text(locale, "פתוח לקריאה:", "مفتوح للقراءة:")}</b>{text(locale, "כל ההדרכה המקצועית באתר.", "كل الإرشاد المهني في الموقع.")}<b>{text(locale, "לאחר התחברות:", "بعد تسجيل الدخول:")}</b>{text(locale, "צפייה, הורדה והדפסה של דפי העבודה.", "عرض أوراق العمل وتنزيلها وطباعتها.")}</p>
-      ) : (
-        <p className="access-note"><b>{text(locale, "פתוח לכולם:", "مفتوح للجميع:")}</b>{text(locale, "כל ההדרכה המקצועית ודפי העבודה — צפייה, הורדה והדפסה בלי התחברות.", "كل الإرشاد المهني وأوراق العمل — عرض وتنزيل وطباعة دون تسجيل دخول.")}</p>
-      )}
       <FilterPanel locale={locale} groups={groups} resultCount={filtered.length} selectedFor={selectedFor} onOption={setGroup} onClear={clearFilters} hasActiveFilters={hasActiveFilters} />
       <div className={styles.resultBar}>
         <DownloadButton locale={locale} archive title={text(locale, "דפי עבודה", "أوراق عمل")}

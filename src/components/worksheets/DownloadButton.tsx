@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
@@ -52,6 +55,8 @@ export function DownloadButton({ locale, title, files, label, className = "outli
   archive?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
+  const { user, ready } = useAuth();
+  const requiresLogin = AUTH_GATE_ENABLED && files.some((file) => "id" in file);
   const start = useDownload();
   const he = locale === "he";
   async function download() {
@@ -112,7 +117,13 @@ export function DownloadButton({ locale, title, files, label, className = "outli
     setBusy(false);
   }
   if (!files.length) return null;
-  return <button type="button" className={className} onClick={download} disabled={busy}
+  if (requiresLogin && ready && !user) {
+    return <Link className={className} href={`/${locale}/login`} title={title}>
+      <Download size={17} aria-hidden="true" />
+      {label || (he ? "התחברות להורדה" : "تسجيل الدخول للتنزيل")}
+    </Link>;
+  }
+  return <button type="button" className={className} onClick={download} disabled={busy || (requiresLogin && !ready)}
       aria-busy={busy} title={title}>
       <Download size={17} aria-hidden="true" />
       {busy ? (he ? "מכין…" : "جارٍ التحضير…") : label || (he ? "הורדה" : "تنزيل")}
