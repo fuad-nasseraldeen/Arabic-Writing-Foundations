@@ -25,7 +25,7 @@ function worksheetStorage(url: string, key: string) {
 }
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getCurrentUser();
+  const user = AUTH_GATE_ENABLED ? await getCurrentUser() : null;
   if (!canAccessWorksheet(user)) return Response.json({ error: "login_required" }, { status: 401, headers });
 
   const { id } = await params;

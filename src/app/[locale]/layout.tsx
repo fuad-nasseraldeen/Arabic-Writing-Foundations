@@ -12,6 +12,7 @@ import "@/components/cms/card-content.css";
 import { CmsAdminProvider } from "@/components/cms/CmsAdminProvider";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { NavigationProgress } from "@/components/navigation/NavigationProgress";
+import { BackToTop } from "@/components/navigation/BackToTop";
 import { ScrollToTop } from "@/components/navigation/ScrollToTop";
 import { GuideShortcuts } from "@/components/navigation/GuideShortcuts";
 import "@/components/navigation/navigation.css";
@@ -58,7 +59,8 @@ export default async function LocaleLayout({
         </Suspense>
         <Header locale={locale as Locale} />
         <ScrollToTop />
-        <main>{children}</main>
+        <main id="page-top" tabIndex={-1}>{children}</main>
+        <BackToTop locale={locale} />
         <Footer locale={locale as Locale} />
         <Suspense fallback={null}>
           <GuideShortcuts locale={locale} />

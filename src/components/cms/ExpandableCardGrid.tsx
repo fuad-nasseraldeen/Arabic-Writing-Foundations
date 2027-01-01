@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { DownloadButton } from "@/components/worksheets/DownloadButton";
+import { normalizeSiteItemForRendering } from "./card-content";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -103,6 +105,23 @@ export function ExpandableCardGrid({
   const visible = items.filter((item) =>
     currentId ? item.parent_id === currentId : !item.parent_id,
   );
+  const folderFiles = useMemo(() => {
+    const files: { title: string; url: string }[] = [];
+    const visited = new Set<string>();
+    function collect(item: SiteItem) {
+      if (visited.has(item.id)) return;
+      visited.add(item.id);
+      for (const block of normalizeSiteItemForRendering(item).blocks) {
+        if ((block.type === "pdf" || block.type === "image") && block.media.url) {
+          files.push({ title: block.media.displayName || local(item, "title", locale), url: block.media.url });
+        }
+      }
+      items.filter((child) => child.parent_id === item.id).forEach(collect);
+    }
+    if (current) collect(current);
+    else items.filter((item) => !item.parent_id).forEach(collect);
+    return files;
+  }, [items, current, locale]);
   const navigate = (next: string | null, nextDirection: "forward" | "back") => {
     if (next === currentId) return;
     setDirection(nextDirection);
@@ -171,6 +190,9 @@ export function ExpandableCardGrid({
           ))}
         </ol>
       </nav>
+      <DownloadButton key={currentId || "root"} locale={locale} archive files={folderFiles}
+        title={current ? local(current, "title", locale) : rootLabel}
+        label={locale === "he" ? "הורדת קבצי התיקייה (ZIP)" : "تنزيل ملفات المجلد (ZIP)"} />
       {current && (
         <h2 className="drilldown-title">{local(current, "title", locale)}</h2>
       )}

@@ -108,3 +108,40 @@ html[data-edit-mode="on"] .add-cms-card { display: grid; }
 @media (prefers-reduced-motion: reduce) {
   .navigation-progress span { transition: none; }
 }
+
+.site-back-to-top {
+  position: fixed;
+  z-index: 20;
+  inset-inline-start: clamp(0.8rem, 3vw, 2rem);
+  inset-block-end: calc(1rem + var(--guide-shortcuts-height, env(safe-area-inset-bottom, 0px)));
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 0;
+  border: 1px solid #c9d6cc;
+  border-radius: 50%;
+  background: #205b49;
+  color: white;
+  box-shadow: 0 4px 14px #164a3a20;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+
+.site-back-to-top[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.site-back-to-top:hover { background: #173f34; }
+.site-back-to-top:focus-visible { outline: 2px solid #205b49; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-back-to-top { transition: none; }
+}
+
+@media print { .site-back-to-top { display: none; } }

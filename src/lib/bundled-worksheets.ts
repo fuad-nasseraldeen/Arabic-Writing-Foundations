@@ -11,6 +11,7 @@ const arabicWorksheets = new Set([
 ]);
 
 export function groupPrintDocumentIds(groupId: string) {
+  if (groupId === "daily-writing") return dailyWritingActivities.map(({ id }) => `daily-writing-${id}`);
   const group = letterGroups.find(({ id }) => id === groupId);
   if (!group) return null;
   const materials = groupMaterials[group.id];

@@ -13,6 +13,8 @@ import { PageHomeNavigation } from "@/components/navigation/PageHomeNavigation";
 import { useCmsAdmin, useCmsEditMode } from "@/components/cms/CmsAdminProvider";
 import { WorksheetMediaUpload } from "./WorksheetMediaUpload";
 import { PageIntro } from "@/components/layout/PageIntro";
+import { DownloadButton } from "@/components/worksheets/DownloadButton";
+import { OriginalPreview } from "@/components/worksheets/OriginalPreview";
 import { useWorksheetViewer } from "./ProtectedWorksheet";
 import styles from "./WorksheetLibrary.module.css";
 import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
@@ -38,17 +40,13 @@ type FilterPanelProps = {
 };
 
 function FilterPanel({ locale, groups, resultCount, selectedFor, onOption, onClear, hasActiveFilters }: FilterPanelProps) {
-  /* Optimistic UI: the chosen value shows immediately, before the URL
-     state round-trips back into the list. */
-  const [pending, setPending] = useState<Record<string, string>>({});
-  const valueFor = (group: FilterGroup) => pending[group.key] ?? selectedFor(group);
   return (
     <section className={styles.filterPanel} aria-label={text(locale, "סינון דפי עבודה", "تصفية أوراق العمل")}>
       <div className={styles.discoveryFilters}>
         {groups.map((group) => (
           <label key={group.id}>
             {label(group, locale)}
-            <select value={valueFor(group)} data-pending={pending[group.key] !== undefined && pending[group.key] !== selectedFor(group) ? "true" : undefined} onChange={(event) => { setPending((current) => ({ ...current, [group.key]: event.target.value })); onOption(group, event.target.value); }}>
+            <select value={selectedFor(group)} onChange={(event) => onOption(group, event.target.value)}>
               <option value="">{group.key === "stage" ? text(locale, "כל השלבים", "كل المراحل") : text(locale, "כל הקבוצות", "كل المجموعات")}</option>
               {group.options.map((option) => <option key={option.id} value={option.key}>{label(option, locale)}</option>)}
             </select>
@@ -57,7 +55,7 @@ function FilterPanel({ locale, groups, resultCount, selectedFor, onOption, onCle
       </div>
       <div className={styles.filterPanelFooter} role="status">
         <b>{locale === "he" ? `נמצאו ${resultCount} דפי עבודה` : `تم العثور على ${resultCount} أوراق عمل`}</b>
-        {hasActiveFilters && <button type="button" onClick={() => { setPending({}); onClear(); }}>{text(locale, "נקה סינון", "مسح التصفية")}</button>}
+        {hasActiveFilters && <button type="button" onClick={onClear}>{text(locale, "נקה סינון", "مسح التصفية")}</button>}
       </div>
     </section>
   );
@@ -127,7 +125,11 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
         <p className="access-note"><b>{text(locale, "פתוח לכולם:", "مفتوح للجميع:")}</b>{text(locale, "כל ההדרכה המקצועית ודפי העבודה — צפייה, הורדה והדפסה בלי התחברות.", "كل الإرشاد المهني وأوراق العمل — عرض وتنزيل وطباعة دون تسجيل دخول.")}</p>
       )}
       <FilterPanel locale={locale} groups={groups} resultCount={filtered.length} selectedFor={selectedFor} onOption={setGroup} onClear={clearFilters} hasActiveFilters={hasActiveFilters} />
-      <div className={styles.resultBar}><select aria-label={text(locale, "מיון דפי עבודה", "ترتيب أوراق العمل")} value={params.get("sort") || "pedagogical"} onChange={(event) => { const next = new URLSearchParams(params.toString()); if (event.target.value === "pedagogical") next.delete("sort"); else next.set("sort", event.target.value); setParams(next); }}><option value="pedagogical">{text(locale, "לפי סדר הלמידה", "حسب تسلسل التعلّم")}</option><option value="newest">{text(locale, "החדשים ביותר", "الأحدث")}</option><option value="oldest">{text(locale, "הישנים ביותר", "الأقدم")}</option><option value="alpha">{text(locale, "א-ב", "أ-ي")}</option></select></div>
+      <div className={styles.resultBar}>
+        <DownloadButton locale={locale} archive title={text(locale, "דפי עבודה", "أوراق عمل")}
+          label={hasActiveFilters ? text(locale, "הורדת התוצאות (ZIP)", "تنزيل النتائج (ZIP)") : text(locale, "הורדת כל הדפים (ZIP)", "تنزيل جميع الأوراق (ZIP)")}
+          files={filtered.filter((sheet) => sheet.has_file).map((sheet) => ({ id: sheet.id, title: localized(sheet, "title", locale) }))} />
+        <select aria-label={text(locale, "מיון דפי עבודה", "ترتيب أوراق العمل")} value={params.get("sort") || "pedagogical"} onChange={(event) => { const next = new URLSearchParams(params.toString()); if (event.target.value === "pedagogical") next.delete("sort"); else next.set("sort", event.target.value); setParams(next); }}><option value="pedagogical">{text(locale, "לפי סדר הלמידה", "حسب تسلسل التعلّم")}</option><option value="newest">{text(locale, "החדשים ביותר", "الأحدث")}</option><option value="oldest">{text(locale, "הישנים ביותר", "الأقدم")}</option><option value="alpha">{text(locale, "א-ב", "أ-ي")}</option></select></div>
       <div className={styles.grid} style={{ "--desktop-columns": data.columns } as CSSProperties}>
         {filtered.map((worksheet) => {
           const labels = (data.worksheetOptionIds[worksheet.id] || []).map((id) => optionById.get(id)).filter(Boolean).map((option) => label(option!, locale));
@@ -136,13 +138,16 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
           return <article className={`${styles.card} cms-editable-card`} key={worksheet.id}>{editing && isAdmin && !worksheet.bundled && <div className="inline-card-controls" style={{ display: "flex" }}><button type="button" onClick={() => setEditor(worksheet)} aria-label={text(locale, "עריכת דף עבודה", "تحرير ورقة عمل")}><Pencil size={16} /></button><button type="button" onClick={() => { setDeleteFile(true); setConfirm(worksheet); }} aria-label={text(locale, "מחיקת דף עבודה", "حذف ورقة عمل")}><Trash2 size={16} /></button></div>}
             <button type="button" className={styles.preview} disabled={!worksheet.has_file} onClick={() => open(worksheet.id, title, false, worksheet.thumbnail_url)} aria-label={previewLabel}>
               {worksheet.thumbnail_url
-                  ? <img src={worksheet.thumbnail_url} alt="" loading="lazy" />
+                  ? worksheet.has_file && (worksheet.bundled || worksheet.file_type === "image")
+                    ? <OriginalPreview id={worksheet.id} locale={locale} fallback={worksheet.thumbnail_url} />
+                    : <img src={worksheet.thumbnail_url} alt="" loading="lazy" />
                   : <><FileText size={40} /><span>PDF</span></>}
             </button>
             <div className={styles.badges}>{labels.map((value) => <span className={styles.badge} key={value}>{value}</span>)}</div><h2>{localized(worksheet, "title", locale)}</h2><p>{localized(worksheet, "description", locale)}</p>
             {worksheet.has_file && <div className={styles.cardActions}>
               <button type="button" className="card-link" onClick={() => open(worksheet.id, title, false, worksheet.thumbnail_url)}>{text(locale, "צפייה", "عرض")}</button>
               <button type="button" className="card-link" onClick={() => open(worksheet.id, title, true, worksheet.thumbnail_url)}>{text(locale, "הדפסה", "طباعة")}</button>
+              <DownloadButton locale={locale} title={title} files={[{ id: worksheet.id, title }]} className="card-link" />
             </div>}
           </article>;
         })}

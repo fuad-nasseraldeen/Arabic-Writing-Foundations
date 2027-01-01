@@ -9,7 +9,6 @@ import { GroupReadingSequence } from "./GroupReadingSequence";
 import { letterGroups } from "./group-materials";
 import { LetterGroupSearch } from "./LetterGroupSearch";
 import { ArabicLetterSearch } from "./ArabicLetterSearch";
-import { LetterBackToTop } from "./LetterBackToTop";
 import { rainStages } from "./rain-materials";
 import styles from "./LetterGroupsPage.module.css";
 import { MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
@@ -48,7 +47,7 @@ export async function LetterGroupsPage({
   const readingGroups = group ? [group] : groups;
 
   return (
-    <div className="page-shell container cms-section content-page" id="letter-page-top" tabIndex={-1}>
+    <div className="page-shell container cms-section content-page">
       {isAdmin && section && <InlineSectionEditor locale={locale} section={section} />}
       <PageIntro
         title={viewTitle}
@@ -114,7 +113,6 @@ export async function LetterGroupsPage({
           })}
         </div>
       )}
-      <LetterBackToTop locale={locale} />
     </div>
   );
 }

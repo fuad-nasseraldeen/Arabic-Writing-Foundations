@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DownloadButton } from "@/components/worksheets/DownloadButton";
 import { Printer } from "lucide-react";
 import { ProtectedWorksheetButton } from "@/components/worksheets/ProtectedWorksheet";
 import type { Locale } from "@/i18n/config";
@@ -52,6 +53,8 @@ export function GroupReadingSequence({ group, locale, main, story }: {
           <Printer size={18} aria-hidden="true" />
           {label}
         </ProtectedWorksheetButton>
+        <DownloadButton locale={locale} title={groupName || group} files={[{ id: `print-group-${group}`, title: groupName || group }]}
+          label={he ? "הורדת כל הקבוצה (PDF)" : "تنزيل المجموعة كاملة (PDF)"} />
       </div>
       <section id={`${group}-intro`} className={styles.readerSection}>
         <h3>{he ? "דפי היכרות" : "صفحات التعريف"}</h3>

@@ -17,7 +17,7 @@ async function loadFile({ url, pdf }: SignedFile) {
   return { blob: pdf ? new Blob([blob], { type: "application/pdf" }) : blob, pdf };
 }
 
-async function requestWorksheet(id: string, locale: Locale): Promise<FileResult> {
+export async function requestWorksheet(id: string, locale: Locale): Promise<FileResult> {
   try {
     const access = await fetch(`/api/worksheets/${encodeURIComponent(id)}?locale=${locale}`, { cache: "no-store" });
     if (access.status === 401) return AUTH_GATE_ENABLED ? "login_required" : "unavailable";
@@ -51,7 +51,7 @@ function WorksheetViewer({ request, locale, title, autoPrint, groupPrint, thumbn
   thumbnail?: string | null;
   close: () => void;
 }) {
-  const [result, setResult] = useState<{ url: string; pdf: boolean } | "login_required" | "unavailable">();
+  const [result, setResult] = useState<{ url: string; pdf: boolean; type: string } | "login_required" | "unavailable">();
   useEffect(() => {
     let active = true;
     let objectUrl: string | undefined;
@@ -61,7 +61,7 @@ function WorksheetViewer({ request, locale, title, autoPrint, groupPrint, thumbn
         setResult(file);
       } else {
         objectUrl = URL.createObjectURL(file.blob);
-        setResult({ url: objectUrl, pdf: file.pdf });
+        setResult({ url: objectUrl, pdf: file.pdf, type: file.blob.type });
       }
     });
     return () => {
@@ -100,7 +100,7 @@ function WorksheetViewer({ request, locale, title, autoPrint, groupPrint, thumbn
   );
 
   return <DocumentPreview autoPrint={autoPrint} locale={locale} title={title}
-    url={file?.url} pdf={file?.pdf} status={status} onClose={close} groupPrint={groupPrint} />;
+    mimeType={file?.type} url={file?.url} pdf={file?.pdf} status={status} onClose={close} groupPrint={groupPrint} />;
 }
 
 export function useWorksheetViewer(locale: Locale) {

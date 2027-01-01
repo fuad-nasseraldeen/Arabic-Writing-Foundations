@@ -1,6 +1,7 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
+import { DownloadButton } from "@/components/worksheets/DownloadButton";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { isInternalHref, local, type SiteItem } from "@/lib/cms-shared";
@@ -77,5 +78,10 @@ export function CmsCard({
   return <article className={cardClasses}>
     {adminControls && <div className="cms-card__admin-controls" onClick={(event) => event.stopPropagation()}>{adminControls}</div>}
     {surface}
+    {!preview && content.blocks.map((block) => block.type === "pdf" && block.media.url ? (
+      <DownloadButton key={block.id} className="card-link" locale={locale}
+        title={block.media.displayName || local(item, "title", locale)}
+        files={[{ url: block.media.url, title: local(item, "title", locale) }]} />
+    ) : null)}
   </article>;
 }

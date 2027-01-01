@@ -1,15 +1,21 @@
 "use client";
 
-import { Printer, X } from "lucide-react";
+import { Download, Printer, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import styles from "./DocumentPreview.module.css";
 
-export function DocumentPreview({ locale, title, url, pdf, onClose, autoPrint = false, status, groupPrint = false }: {
+export function downloadName(title: string, type: string) {
+  const extension = type === "application/zip" ? "zip" : type === "application/pdf" ? "pdf" : type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
+  return title.replace(/\.(pdf|jpe?g|png|webp|zip)$/i, "").replace(/[\\/:*?"<>|]/g, "-").slice(0, 120) + "." + extension;
+}
+
+export function DocumentPreview({ locale, title, mimeType, url, pdf, onClose, autoPrint = false, status, groupPrint = false }: {
   locale: Locale;
   title: string;
   url?: string;
+  mimeType?: string;
   pdf?: boolean;
   onClose: () => void;
   autoPrint?: boolean;
@@ -118,6 +124,9 @@ export function DocumentPreview({ locale, title, url, pdf, onClose, autoPrint = 
         <header className={styles.header}>
           <strong>{title}</strong>
           <div className={styles.actions}>
+            {url && mimeType && <a href={url} download={downloadName(title, mimeType)}>
+              <Download size={17} aria-hidden="true" />{he ? "הורדה" : "تنزيل"}
+            </a>}
             <button type="button" disabled={usePrintPages ? !pagesReady : !ready} onClick={print}><Printer size={17} aria-hidden="true" />{he ? "הדפסה" : "طباعة"}</button>
             <button type="button" onClick={onClose} aria-label={he ? "סגירה" : "إغلاق"}><X size={21} /></button>
           </div>
