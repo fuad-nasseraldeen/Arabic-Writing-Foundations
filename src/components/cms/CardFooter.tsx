@@ -19,6 +19,6 @@ export function CardFooter({
   const label = document?.media.displayName || (locale === "he" ? "צפייה במסמך" : "عرض المستند");
   return <footer className="cms-card__footer">
     {document && <span className="cms-card__document"><FileText size={17} />{label}</span>}
-    {childCount > 0 && showItemCount && <span className="cms-card__count">{childCount} {locale === "he" ? "??????" : "?????"}</span>}
+    {childCount > 0 && showItemCount && <span className="cms-card__count">{childCount} {locale === "he" ? "פריטים" : "عناصر"}</span>}
   </footer>;
 }
