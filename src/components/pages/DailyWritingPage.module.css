@@ -22,6 +22,8 @@
 .grid .card[data-tone="blue"] { --activity-color: #deebf3; }
 .grid .card[data-tone="green"] { --activity-color: #e1edd8; }
 .grid .card[data-tone="rose"] { --activity-color: #f7e4e7; }
+.grid .card[data-tone="purple"] { --activity-color: #eee4f8; }
+.grid .card[data-tone="peach"] { --activity-color: #fbe5d5; }
 
 .preview {
   display: grid;
