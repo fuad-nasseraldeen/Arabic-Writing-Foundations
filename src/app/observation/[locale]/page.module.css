@@ -23,6 +23,7 @@
 .toolbar h1 { color: white; font-size: 18px; margin: 0 8px; }
 .toolbar a, .toolbar button {
   display: inline-flex;
+  gap: 4px;
   align-items: center;
   min-height: 42px;
   background: transparent;
@@ -34,6 +35,11 @@
   cursor: pointer;
 }
 .toolbar a:hover, .toolbar button:hover { background: #ffffff20; }
+@media (max-width: 420px) {
+  .toolbar div { gap: 5px; }
+  .toolbar h1 { font-size: 16px; margin: 0; }
+  .toolbar a, .toolbar button { padding: 0 7px; font-size: 15px; }
+}
 .document img {
   display: block;
   width: min(100%, 900px);

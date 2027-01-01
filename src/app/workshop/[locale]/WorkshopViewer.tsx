@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Maximize, Minimize } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, Minimize } from "lucide-react";
+import { GuidanceDownloads } from "@/components/pages/GuidanceDownloads";
+import { DownloadProvider } from "@/components/worksheets/DownloadProgress";
 import { PrintPagesButton } from "@/components/pages/PrintPagesButton";
 import type { Locale } from "@/i18n/config";
 import styles from "./workshop.module.css";
@@ -50,12 +52,13 @@ export function WorkshopViewer({ locale }: { locale: Locale }) {
   }
 
   return <main ref={viewer} lang={locale} className={styles.viewer} data-expanded={expanded}>
-    <header>
-      <Link href={`/${locale}/resources/tools`}><ChevronRight size={18} />{he ? "כלים להדרכה" : "أدوات للإرشاد"}</Link>
-      <a href="/guidance/workshop.pptx" download><Download size={16} />PowerPoint</a>
-      <a href="/guidance/workshop.pdf" download><Download size={16} />PDF</a>
-      <PrintPagesButton locale={locale} documentId="workshop" />
-    </header>
+    <DownloadProvider locale={locale}>
+      <header>
+        <Link href={`/${locale}/resources/tools`}><ChevronRight size={18} />{he ? "כלים להדרכה" : "أدوات للإرشاد"}</Link>
+        <GuidanceDownloads locale={locale} documentId="workshop" />
+        <PrintPagesButton locale={locale} documentId="workshop" />
+      </header>
+    </DownloadProvider>
     <div id="workshop-pages" className={styles.slides}
       onTouchStart={e => { touch.current = e.touches.length === 1 ? e.touches[0] : null; }}
       onTouchEnd={e => {

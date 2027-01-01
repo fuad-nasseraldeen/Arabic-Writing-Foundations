@@ -6,10 +6,7 @@ import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
 import styles from "./DocumentPreview.module.css";
 
-export function downloadName(title: string, type: string) {
-  const extension = type === "application/zip" ? "zip" : type === "application/pdf" ? "pdf" : type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
-  return title.replace(/\.(pdf|jpe?g|png|webp|zip)$/i, "").replace(/[\\/:*?"<>|]/g, "-").slice(0, 120) + "." + extension;
-}
+import { downloadName } from "./download-types";
 
 export function DocumentPreview({ locale, title, mimeType, url, pdf, wordUrl, onClose, autoPrint = false, status, groupPrint = false }: {
   locale: Locale;

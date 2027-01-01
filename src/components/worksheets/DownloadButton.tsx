@@ -6,7 +6,7 @@ import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 import { Download } from "lucide-react";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
-import { downloadName } from "./DocumentPreview";
+import { downloadName, downloadTypes } from "./download-types";
 import { useDownload, type Progress } from "./DownloadProgress";
 import { collectFiles } from "./collect-files";
 
@@ -35,11 +35,10 @@ async function readSource(source: Source, locale: Locale, signal: AbortSignal, r
     const response = await fetch(source.url, { signal });
     if (response.ok) {
       const blob = await response.blob();
-      if (/^(application\/pdf|image\/(jpeg|webp|png))$/i.test(blob.type)) return blob;
+      if (Object.values(downloadTypes).includes(blob.type)) return blob;
       if (blob.type === "application/octet-stream") {
         const extension = new URL(source.url, location.href).pathname.split(".").pop()?.toLowerCase();
-        const types: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
-        if (extension && Object.hasOwn(types, extension)) return blob.slice(0, blob.size, types[extension]);
+        if (extension && Object.hasOwn(downloadTypes, extension)) return blob.slice(0, blob.size, downloadTypes[extension]);
       }
     }
   }

@@ -17,7 +17,7 @@
   background: #194639;
   color: inherit;
 }
-.viewer a, .viewer button {
+.viewer a, .viewer :is(header, footer) button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -33,8 +33,8 @@
   cursor: pointer;
   font: inherit;
 }
-.viewer a:hover, .viewer button:enabled:hover { background: #ffffff25; }
-.viewer button:disabled { opacity: .4; }
+.viewer a:hover, .viewer :is(header, footer) button:enabled:hover { background: #ffffff25; }
+.viewer :is(header, footer) button:disabled { opacity: .4; }
 .viewer input { width: min(30vw, 400px); accent-color: #ffd3aa; cursor: pointer; }
 .viewer output { font-variant-numeric: tabular-nums; min-width: 3.8rem; text-align: center; }
 .viewer[data-expanded="true"] header { display: none; }

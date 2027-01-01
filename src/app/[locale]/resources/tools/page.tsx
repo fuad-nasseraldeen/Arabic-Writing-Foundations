@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import { Download, Play, Printer } from "lucide-react";
+import { Play, Printer } from "lucide-react";
+import { GuidanceDownloads } from "@/components/pages/GuidanceDownloads";
 import { isLocale } from "@/i18n/config";
 import { ObservationButton } from "@/components/pages/ObservationButton";
 import styles from "./tools.module.css";
@@ -21,8 +22,7 @@ export default async function Tools({ params }: { params: Promise<{ locale: stri
         <p>{he ? "איך מזהים מה מקשה על ילדים בגילאי 4–7 לכתוב אותיות בערבית, ואיך בוחרים תרגול שמתאים להם?" : "كيف نحدّد ما يصعّب كتابة الحروف العربية على الأطفال من سنّ ٤ إلى ٧ سنوات، وكيف نختار التدريب المناسب لهم؟"}</p>
         <div className={styles.controls}>
           <Link href={workshop}><Play size={17} aria-hidden />{view}</Link>
-          <a href="/guidance/workshop.pptx" download><Download size={16} aria-hidden />PowerPoint</a>
-          <a href="/guidance/workshop.pdf" download><Download size={16} aria-hidden />PDF</a>
+          <GuidanceDownloads locale={locale} documentId="workshop" />
           <Link href={`${workshop}?print=1`}><Printer size={16} aria-hidden />{he ? "הדפסה" : "طباعة"}</Link>
         </div>
       </div>

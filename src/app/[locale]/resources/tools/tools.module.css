@@ -31,7 +31,11 @@
 .feature p { color: #f1f5ef; }
 .feature img { display: block; width: 100%; height: auto; border-radius: .8rem; }
 .controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-.controls a {
+.controls :is(a, button) {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,7 +46,7 @@
   border-radius: .7rem;
   font-weight: 700;
 }
-.controls a:first-child, .controls a:hover { background: #ffdbb9; color: #153e34; }
+.controls a:first-child, .controls :is(a, button):hover { background: #ffdbb9; color: #153e34; }
 .card {
   display: flex;
   flex-direction: column;
@@ -110,7 +114,7 @@
 @media (max-width: 850px) {
   .feature { grid-template-columns: minmax(0, 1fr); }
   .feature > a { grid-row: 1; }
-  .controls a { flex: 1 0 auto; }
+  .controls :is(a, button) { flex: 1 0 auto; }
   .controls a:first-child { flex-basis: 100%; }
   .cards { grid-template-columns: 1fr; }
   .card { padding: 1.25rem 1rem .75rem; }

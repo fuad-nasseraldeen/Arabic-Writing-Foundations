@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { PrintPagesButton } from "@/components/pages/PrintPagesButton";
+import { GuidanceDownloads } from "@/components/pages/GuidanceDownloads";
+import { DownloadProvider } from "@/components/worksheets/DownloadProgress";
+import { ChevronRight } from "lucide-react";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -16,17 +19,19 @@ export default async function Observation({ params }: Props) {
   if (!isLocale(locale)) notFound();
   const he = locale === "he";
   return <main lang={locale} className={styles.document}>
-    <header className={styles.toolbar}>
-      <div>
-        <Link href={`/${locale}`}>{he ? "דף הבית" : "الرئيسية"}</Link>
-        <h1>{he ? "דף תצפית" : "ورقة الملاحظة"}</h1>
-      </div>
-      <div>
-        <a href="/guidance/observation.docx" download>Word</a>
-        <a href="/guidance/observation.pdf" download>PDF</a>
-        <PrintPagesButton locale={locale} documentId="observation" />
-      </div>
-    </header>
+    <DownloadProvider locale={locale}>
+      <header className={styles.toolbar}>
+        <div>
+          <Link href={`/${locale}/resources/tools`}><ChevronRight size={18} aria-hidden />{he ? "כלים להדרכה" : "أدوات للإرشاد"}</Link>
+          <Link href={`/${locale}`}>{he ? "דף הבית" : "الرئيسية"}</Link>
+          <h1>{he ? "דף תצפית" : "ورقة الملاحظة"}</h1>
+        </div>
+        <div>
+          <GuidanceDownloads locale={locale} documentId="observation" />
+          <PrintPagesButton locale={locale} documentId="observation" />
+        </div>
+      </header>
+    </DownloadProvider>
     <div id="observation-pages">
       {Array.from({ length: 13 }, (_, index) => (
         <Image key={index} unoptimized width={1488} height={2105}
