@@ -37,15 +37,16 @@
 .locale-ar .hero h1 { max-width: none; width: 100%; font-size: clamp(36px, 4vw, 56px); letter-spacing: 0; line-height: 1.45; text-wrap: wrap; word-break: normal; overflow-wrap: normal; }
 .hero .hero-copy p { color: #404b40; font-size: clamp(17px, 1.7vw, 22px); margin-bottom: 22px; }
 .hero .button { min-width: 208px; justify-content: center; border-radius: 50px; padding: 11px 28px; font-size: 20px; box-shadow: 0 6px 12px #204e4320; }
-.hero .hero-art { height: 340px; }
-.hero .paper { border: 2px solid #fffc; border-radius: 28px; box-shadow: 0 16px 22px #4d493123, inset 0 0 16px #fff5; }
+/* Keep the three cards together as the illustration scales between columns. */
+.hero .hero-art { max-width: 460px; height: auto; aspect-ratio: 460 / 340; container-type: inline-size; }
+.hero .paper { border: 2px solid #fffc; border-radius: 6cqw; box-shadow: 0 16px 22px #4d493123, inset 0 0 16px #fff5; }
 .hero .paper span { font-family: var(--font-amiri), "Traditional Arabic", serif; font-weight: 400; font-size: clamp(110px, 11vw, 155px); line-height: 1.6; color: #123f32; transform: translateY(-8px); }
-.hero .paper-one { width: 184px; height: 205px; right: 126px; top: 36px; background: #fffdf8; transform: rotate(13deg); }
-.hero .paper-two { width: 142px; height: 164px; right: 14px; top: 0; background: #f5d4b9; transform: rotate(17deg); z-index: 2; }
+.hero .paper-one { width: 40%; height: 60.3%; right: 27.4%; top: 10.6%; background: #fffdf8; transform: rotate(13deg); }
+.hero .paper-two { width: 30.9%; height: 48.2%; right: 3%; top: 0; background: #f5d4b9; transform: rotate(17deg); z-index: 2; }
 .hero .paper-two span { color: #813e18; }
-.hero .paper-three { width: 142px; height: 170px; left: 15px; bottom: 14px; background: #d2decc; transform: rotate(-15deg); z-index: 2; }
-.hero .pencil { width: 240px; height: 22px; bottom: 24px; right: -3px; transform: rotate(-32deg); background: linear-gradient(90deg, #242e29 0 4%, #dbb780 4% 16%, #205b43 16% 77%, #447956 77% 82%, #e8bd54 82% 90%, #d88c82 90%); border-radius: 3px 9px 9px 3px; box-shadow: 0 6px 10px #423c2725; z-index: 3; }
-.hero .branch { color: #899c6d; opacity: .8; }
+.hero .paper-three { width: 30.9%; height: 50%; left: 6%; bottom: 10%; background: #d2decc; transform: rotate(-15deg); z-index: 2; }
+.hero .pencil { width: 52.2%; height: 6.5%; bottom: 7%; right: -0.65%; transform: rotate(-32deg); background: linear-gradient(90deg, #242e29 0 4%, #dbb780 4% 16%, #205b43 16% 77%, #447956 77% 82%, #e8bd54 82% 90%, #d88c82 90%); border-radius: 3px 9px 9px 3px; box-shadow: 0 6px 10px #423c2725; z-index: 3; }
+.hero .branch { font-size: 16cqw; color: #899c6d; opacity: .8; }
 .hero .branch.a { top: -10px; left: 0; }
 .hero .branch.b { right: -32px; bottom: 66px; }
 .feature-section.container { margin-top: 22px; }
@@ -93,7 +94,6 @@ footer.footer { background: #f2f1e7; }
 }
 @media (max-width: 900px) {
   .hero .hero-grid { gap: 20px; }
-  .hero .hero-art { transform: scale(.85); transform-origin: center; }
 }
 @media (max-width: 760px) {
   .header .desktop-nav { display: none; }
@@ -103,7 +103,8 @@ footer.footer { background: #f2f1e7; }
   .hero .hero-grid { grid-template-columns: 1fr; gap: 16px; }
   .hero-copy { text-align: center; }
   .hero .hero-copy p { margin-inline: auto; }
-  .hero .hero-art { max-width: 400px; height: 300px; transform: scale(.9); }
+  .hero .hero-art { max-width: 370px; }
+  .hero .branch.b { right: 0; bottom: 19%; }
   .hero .hero-copy h1 { font-size: clamp(34px, 7.5vw, 48px); }
   .locale-ar .hero .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .locale-ar .hero .hero-copy h1 { font-size: clamp(28px, 7.5vw, 38px); line-height: 1.5; margin-inline: auto; }
