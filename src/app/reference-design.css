@@ -8,6 +8,9 @@
 .header .nav-wrap { min-height: 76px; height: auto; padding-block: 12px; gap: 20px; }
 .header .brand { color: #fffdf5; line-height: 1.25; }
 .header .leaf { color: #d9dcb0; }
+.cms-card .guidance-entry { align-items: center; justify-content: center; text-align: center; gap: .8rem; }
+.guidance-entry p { color: #46574f; margin: 0; line-height: 1.6; }
+.guidance-entry strong { font-size: .95rem; color: #204e43; }
 .header .desktop-nav { color: #f3f1e5; gap: clamp(10px, 1.6vw, 24px); }
 .header .desktop-nav a { padding: 9px 12px; border: 0; border-radius: 12px; font-weight: 600; }
 .header .desktop-nav a:first-child { color: inherit; }
@@ -37,6 +40,24 @@
 .locale-ar .hero h1 { max-width: none; width: 100%; font-size: clamp(36px, 4vw, 56px); letter-spacing: 0; line-height: 1.45; text-wrap: wrap; word-break: normal; overflow-wrap: normal; }
 .hero .hero-copy p { color: #404b40; font-size: clamp(17px, 1.7vw, 22px); margin-bottom: 22px; }
 .hero .button { min-width: 208px; justify-content: center; border-radius: 50px; padding: 11px 28px; font-size: 20px; box-shadow: 0 6px 12px #204e4320; }
+.hero-guide-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero .hero-guide-actions :is(.button, .outline-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 10px clamp(14px, 2vw, 30px);
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 700;
+  border-radius: 99px !important;
+}
+.hero-guide-actions .outline-button { background: white; color: #204e43; border: 2px solid currentColor; cursor: pointer; }
+.hero-guide-actions .outline-button:hover { background: #edf3e8; }
+@media (max-width: 760px) {
+  .hero-guide-actions { justify-content: center; gap: 8px; }
+  .hero .hero-guide-actions :is(.button, .outline-button) { padding-inline: 13px; }
+}
 /* Keep the three cards together as the illustration scales between columns. */
 .hero .hero-art { max-width: 460px; height: auto; aspect-ratio: 460 / 340; container-type: inline-size; }
 .hero .paper { border: 2px solid #fffc; border-radius: 6cqw; box-shadow: 0 16px 22px #4d493123, inset 0 0 16px #fff5; }

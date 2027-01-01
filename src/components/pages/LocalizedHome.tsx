@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ObservationButton } from "./ObservationButton";
 import { ArrowLeft, NotebookPen } from "lucide-react";
 import { MovementGroupStrip, MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
 import { Fragment } from "react";
@@ -81,15 +82,13 @@ export async function LocalizedHome({
             <span className="eyebrow">{dictionary.home.eyebrow}</span>
             <h1>{heroTitle}</h1>
             <p>{heroSubtitle}</p>
-            <Link
-              className="button"
-              href={resolveInternalHref(String(hero?.settings.cta_href || "#guide"), locale)}
-            >
-              {String(
-                hero?.settings[`cta_label_${locale}`] || dictionary.home.start,
-              )}
-              <ArrowLeft size={18} />
-            </Link>
+            <div className="hero-guide-actions">
+              <Link className="button" href={`/${locale}/resources/tools/guide`}>
+                {String(hero?.settings[`cta_label_${locale}`] || dictionary.home.start)}
+                <ArrowLeft size={18} />
+              </Link>
+              <ObservationButton locale={locale} className="outline-button" />
+            </div>
           </div>
           <div className="hero-art" aria-hidden="true">
             <i className="branch a">❧</i>

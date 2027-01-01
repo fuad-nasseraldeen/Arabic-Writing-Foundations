@@ -56,7 +56,7 @@ export function ExpandableCardGrid({
   sectionId,
   rootLabel,
   emptyItemsAreGroups = false,
-  mobileLastItemId,
+  toolsItemId,
 }: {
   locale: Locale;
   items: SiteItem[];
@@ -66,7 +66,7 @@ export function ExpandableCardGrid({
   rootLabel: string;
   /** A collection of groups may open an empty group before it has child content. */
   emptyItemsAreGroups?: boolean;
-  mobileLastItemId?: string;
+  toolsItemId?: string;
 }) {
   const editing = useCmsEditMode(),
     l = copy[locale];
@@ -107,6 +107,9 @@ export function ExpandableCardGrid({
   );
   const folderFiles = useMemo(() => {
     const files: { title: string; url: string }[] = [];
+    if (toolsItemId && (!current || current.id === toolsItemId)) {
+      files.push({ title: locale === "he" ? "דף תצפית" : "ورقة الملاحظة", url: "/guidance/observation.pdf" });
+    }
     const visited = new Set<string>();
     function collect(item: SiteItem) {
       if (visited.has(item.id)) return;
@@ -121,7 +124,7 @@ export function ExpandableCardGrid({
     if (current) collect(current);
     else items.filter((item) => !item.parent_id).forEach(collect);
     return files;
-  }, [items, current, locale]);
+  }, [items, current, locale, toolsItemId]);
   const navigate = (next: string | null, nextDirection: "forward" | "back") => {
     if (next === currentId) return;
     setDirection(nextDirection);
@@ -204,7 +207,15 @@ export function ExpandableCardGrid({
           } as React.CSSProperties
         }
       >
-        {visible.map((item) => (
+        {visible.map((item) => item.id === toolsItemId && !editing ? (
+          <article key={item.id} className="cms-card cms-card--interactive drilldown-card mobile-last-card">
+            <Link className="cms-card__surface guidance-entry" href={`/${locale}/resources/tools`}>
+              <h2 className="card-content__title">{local(item, "title", locale)}</h2>
+              <p>{locale === "he" ? "דף תצפית, מצגת סדנה והסבר קצר על העבודה עם המדריך." : "ورقة ملاحظة، وعرض للورشة، وشرح موجز لكيفية استخدام الدليل."}</p>
+              <strong>{locale === "he" ? "3 פריטים" : "٣ عناصر"}</strong>
+            </Link>
+          </article>
+        ) : (
           <DrilldownCard
             key={item.id}
             item={item}
@@ -214,7 +225,7 @@ export function ExpandableCardGrid({
             )}
             onOpen={(node) => navigate(node.id, "forward")}
             forceGroup={emptyItemsAreGroups && !currentId}
-            mobileLast={item.id === mobileLastItemId}
+            mobileLast={item.id === toolsItemId}
           />
         ))}
         {editing && (

@@ -1,0 +1,65 @@
+.panel {
+  width: min(1160px, 94%);
+  margin: clamp(1rem, 4vw, 3.5rem) auto;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  background: #fffdf9;
+  color: #204e43;
+  border: 1px solid #dcded3;
+  border-radius: 1.25rem;
+}
+.crumbs, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.crumbs { color: #506b60; font-size: .95rem; }
+.crumbs a + a::before { content: "‹"; margin-inline-end: .6rem; }
+.panel h1 { margin: 1rem 0 1.35rem; font-size: clamp(1.65rem, 3vw, 2.25rem); line-height: 1.3; }
+.panel h2 { font-size: clamp(1.14rem, 1.6vw, 1.42rem); line-height: 1.4; font-weight: 700; margin: 0; }
+.panel p { color: #46574f; line-height: 1.65; font-size: 1.1rem; margin: .5rem 0; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.75rem 1.15rem 1.15rem;
+  background: #f5ecdf;
+  border-radius: 1.4rem;
+  gap: .5rem;
+  text-decoration: none;
+  color: inherit;
+}
+.card:nth-child(2) { background: #e9ecdf; }
+.card > :last-child { margin-top: auto; min-height: 44px; display: flex; align-items: center; }
+.card small { font-size: 1rem; color: #59645d; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { display: flex; gap: 1rem; border-top: 1px solid #dcded3; padding: 1.15rem 0; }
+.steps li > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #315c50;
+  color: white;
+  font-weight: 700;
+}
+.panel button, .steps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: transparent;
+  color: #205b49;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  cursor: pointer;
+}
+.panel a:hover, .panel button:hover { text-decoration: underline; color: #103e32; }
+@media (max-width: 850px) {
+  .cards { grid-template-columns: 1fr; }
+  .card { padding: 1.25rem 1rem .75rem; }
+  .steps li { gap: .7rem; }
+  .steps li > span { width: 2rem; height: 2rem; }
+}

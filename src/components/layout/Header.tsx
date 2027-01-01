@@ -95,7 +95,7 @@ export function Header({
       "about",
     ];
   const isCurrent = (href: string) =>
-    href ? path === `/${locale}/${href}` : path === `/${locale}`;
+    href ? path === `/${locale}/${href}` || path.startsWith(`/${locale}/${href}/`) : path === `/${locale}`;
   const signOut = async () => {
     if (isSigningOut) return;
     setIsSigningOut(true);

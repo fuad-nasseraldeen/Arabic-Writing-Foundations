@@ -57,7 +57,7 @@ export async function LocalizedContentPage({
           rootLabel={sectionTitle}
           addLabel={addLabels[pageKey] || (isHe ? "הוסף כרטיס" : "إضافة بطاقة")}
           emptyItemsAreGroups={pageKey === "letters"}
-          mobileLastItemId={toolsItem?.id}
+          toolsItemId={toolsItem?.id}
         />
       ) : (
         <>

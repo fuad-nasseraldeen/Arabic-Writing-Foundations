@@ -11,11 +11,12 @@ export function downloadName(title: string, type: string) {
   return title.replace(/\.(pdf|jpe?g|png|webp|zip)$/i, "").replace(/[\\/:*?"<>|]/g, "-").slice(0, 120) + "." + extension;
 }
 
-export function DocumentPreview({ locale, title, mimeType, url, pdf, onClose, autoPrint = false, status, groupPrint = false }: {
+export function DocumentPreview({ locale, title, mimeType, url, pdf, wordUrl, onClose, autoPrint = false, status, groupPrint = false }: {
   locale: Locale;
   title: string;
   url?: string;
   mimeType?: string;
+  wordUrl?: string;
   pdf?: boolean;
   onClose: () => void;
   autoPrint?: boolean;
@@ -64,6 +65,15 @@ export function DocumentPreview({ locale, title, mimeType, url, pdf, onClose, au
       pages.forEach((page) => URL.revokeObjectURL(page));
     };
   }, [url, usePrintPages]);
+
+  useEffect(() => {
+    if (!autoPrint || !usePrintPages || !pagesReady || didAutoPrint.current) return;
+    const frameId = requestAnimationFrame(() => {
+      didAutoPrint.current = true;
+      window.print();
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [autoPrint, usePrintPages, pagesReady]);
 
   function print() {
     if (usePrintPages) {
@@ -124,8 +134,9 @@ export function DocumentPreview({ locale, title, mimeType, url, pdf, onClose, au
         <header className={styles.header}>
           <strong>{title}</strong>
           <div className={styles.actions}>
-            {url && mimeType && <a href={url} download={downloadName(title, mimeType)}>
-              <Download size={17} aria-hidden="true" />{he ? "הורדה" : "تنزيل"}
+            {wordUrl && <a aria-label={he ? "הורדת קובץ Word" : "تنزيل ملف Word"} href={wordUrl} download={`${title}.docx`}><Download size={17} aria-hidden="true" />Word</a>}
+            {url && mimeType && <a aria-label={wordUrl ? (he ? "הורדת קובץ PDF" : "تنزيل ملف PDF") : undefined} href={url} download={downloadName(title, mimeType)}>
+              <Download size={17} aria-hidden="true" />{wordUrl ? "PDF" : he ? "הורדה" : "تنزيل"}
             </a>}
             <button type="button" disabled={usePrintPages ? !pagesReady : !ready} onClick={print}><Printer size={17} aria-hidden="true" />{he ? "הדפסה" : "طباعة"}</button>
             <button type="button" onClick={onClose} aria-label={he ? "סגירה" : "إغلاق"}><X size={21} /></button>
@@ -138,7 +149,7 @@ export function DocumentPreview({ locale, title, mimeType, url, pdf, onClose, au
         <div className={styles.document}>
           {url && usePrintPages ? (
             <div className={styles.pageList}>
-              {!pagesReady && !documentFailed && <p className={styles.status} role="status">{he ? "מכין את כל דפי הקבוצה להדפסה…" : "جارٍ إعداد جميع صفحات المجموعة للطباعة…"}</p>}
+              {!pagesReady && !documentFailed && <p className={styles.status} role="status">{he ? "מכין את עמודי המסמך…" : "جارٍ إعداد صفحات المستند…"}</p>}
               {printPages?.map((page, index) => <img key={page} src={page} alt={he ? `עמוד ${index + 1}` : `صفحة ${index + 1}`} />)}
             </div>
           ) : url ? (pdf
