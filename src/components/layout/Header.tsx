@@ -9,7 +9,6 @@ import { createClient } from "@/lib/supabase/client";
 import { startNavigationProgress } from "@/components/navigation/NavigationProgress";
 import { useAuth, type HeaderUser } from "@/components/auth/AuthProvider";
 import { hapticTap } from "@/lib/haptics";
-import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
 export function Brand({ locale, onNavigate }: { locale: Locale; onNavigate?: () => void }) {
   const d = t(locale);
   return (
@@ -184,11 +183,11 @@ export function Header({
                 </div>
               )}
             </div>
-          ) : AUTH_GATE_ENABLED ? (
+          ) : (
             <Link className="login-link nav-action-control" href={`/${locale}/login`}>
               {d.auth.login}
             </Link>
-          ) : null}
+          )}
           <button
             type="button"
             className="icon-button menu nav-action-control"
