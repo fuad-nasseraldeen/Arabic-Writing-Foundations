@@ -9,6 +9,20 @@ import { collectFiles } from "./collect-files";
 
 type Source = { id: string; title: string } | { url: string; title: string };
 
+async function readArchiveEntry(source: Source, locale: Locale, signal: AbortSignal) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    signal.throwIfAborted();
+    try {
+      const blob = await readSource(source, locale, signal);
+      if (blob.size) return blob;
+    } catch {
+      signal.throwIfAborted();
+    }
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 600));
+  }
+  return null;
+}
+
 async function readSource(source: Source, locale: Locale, signal: AbortSignal, report?: (p: Progress) => void) {
   if ("id" in source) {
     const { requestWorksheet } = await import("./ProtectedWorksheet");
@@ -44,14 +58,16 @@ export function DownloadButton({ locale, title, files, label, className = "outli
     setBusy(true);
     await start(title, async (signal, report) => {
       let blob: Blob;
+      const missing: string[] = [];
       if (archive || files.length > 1) {
         const total = files.length;
         report({ stage: "fetch", count: 0, total });
         const [{ Zip, ZipPassThrough }, originals] = await Promise.all([
           import("fflate"),
-          collectFiles(files, (source) => readSource(source, locale, signal),
+          collectFiles(files, (source) => readArchiveEntry(source, locale, signal),
             (count) => report({ stage: "fetch", count, total }), signal),
         ]);
+        if (!originals.some(Boolean)) throw new Error("No files available");
         const chunks: Blob[] = [];
         const zip = new Zip((error, data) => {
           if (error) throw error;
@@ -60,6 +76,10 @@ export function DownloadButton({ locale, title, files, label, className = "outli
         for (const [index, file] of originals.entries()) {
           signal.throwIfAborted();
           report({ stage: "zip", count: index, total });
+          if (!file) {
+            missing.push(files[index].title);
+            continue;
+          }
           const name = downloadName(files[index].title, file.type);
           const entry = new ZipPassThrough(`${String(index + 1).padStart(3, "0")}-${name}`);
           zip.add(entry);
@@ -87,6 +107,7 @@ export function DownloadButton({ locale, title, files, label, className = "outli
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      if (missing.length) return { missing, included: files.length - missing.length };
     });
     setBusy(false);
   }

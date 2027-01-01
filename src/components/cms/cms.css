@@ -259,6 +259,9 @@ html[data-edit-mode="on"] .grid-settings-button {
   color: var(--color-text);
   font-weight: 700;
 }
+.drilldown-collection > .outline-button {
+  margin-block-end: clamp(24px, 3vw, 36px);
+}
 .drilldown-title {
   margin: 0 0 var(--space-md);
   font-size: var(--text-2xl);

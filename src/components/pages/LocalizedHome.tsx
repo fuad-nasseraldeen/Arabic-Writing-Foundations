@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ObservationButton } from "./ObservationButton";
-import { ArrowLeft, NotebookPen } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { MovementGroupStrip, MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
@@ -59,11 +59,17 @@ export async function LocalizedHome({
   );
   const dailyWritingCard = (
     <article className="cms-card cms-card--interactive home-daily-writing">
-      <Link className="cms-card__surface" href={`/${locale}/daily-writing`}>
-        <span className="home-daily-writing__icon"><NotebookPen size={25} aria-hidden="true" /></span>
-        <h3 className="card-content__title">{dailyWritingTitle[locale]}</h3>
-        <p>{locale === "he" ? "מתרגלים כתיבה עם תפריט, רשימת קניות ועוד פעילויות מהיום־יום." : "نتدرّب على الكتابة من خلال قائمة طعام وقائمة مشتريات وأنشطة يومية أخرى."}</p>
-        <div className="cms-card__footer"><ArrowLeft size={20} aria-hidden="true" /></div>
+      <Link className="cms-card__surface" href={`/${locale}/daily-writing`} aria-label={dailyWritingTitle[locale]}>
+        <div className="cms-card__main">
+          <div className="card-content card-content--align-center">
+            <h2 className="card-content__title card-content__align--center card-content__space--normal">{dailyWritingTitle[locale]}</h2>
+            <div className="card-content__block card-content__block--paragraph">
+              <p>{locale === "he" ? "מתרגלים כתיבה עם תפריט, רשימת קניות ועוד פעילויות מהיום־יום." : "نتدرّب على الكتابة من خلال قائمة طعام وقائمة مشتريات وأنشطة يومية أخرى."}</p>
+            </div>
+            <span className="card-content__button card-content__align--center">{locale === "he" ? "לצפייה" : "عرض"}</span>
+          </div>
+        </div>
+        <footer className="cms-card__footer" aria-hidden="true" />
       </Link>
     </article>
   );

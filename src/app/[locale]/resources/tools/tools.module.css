@@ -57,21 +57,25 @@
   cursor: pointer;
 }
 .panel a:hover, .panel button:hover { text-decoration: underline; color: #103e32; }
-.panel .steps button {
+.panel .actions button,
+.panel:has(.steps) :is(a, button) {
   background: transparent;
   box-shadow: none;
   transform: none;
   font-weight: 400;
   text-decoration: none;
+  text-underline-offset: .25em;
   -webkit-tap-highlight-color: transparent;
 }
-.steps button:is(:active, :focus-visible) {
+.panel .actions button:is(:active, :focus-visible),
+.panel:has(.steps) :is(a, button):is(:active, :focus-visible) {
   color: #103e32;
   font-weight: 700;
   text-decoration: underline;
 }
 @media (hover: hover) {
-  .steps button:hover { color: #103e32; font-weight: 700; text-decoration: underline; }
+  .panel .actions button:hover,
+  .panel:has(.steps) :is(a, button):hover { color: #103e32; font-weight: 700; text-decoration: underline; }
 }
 @media (max-width: 850px) {
   .cards { grid-template-columns: 1fr; }

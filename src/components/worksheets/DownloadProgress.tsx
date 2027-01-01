@@ -5,11 +5,13 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import type { Locale } from "@/i18n/config";
 import styles from "./DownloadProgress.module.css";
 
+type PartialArchive = { included: number; missing: string[] };
 export type Progress =
+  | ({ stage: "partial" } & PartialArchive)
   | { stage: "fetch" | "pdf" | "zip"; count: number; total: number }
   | { stage: "start" | "finish" | "ready" | "error" };
 type Job = { id: number; title: string; progress: Progress; controller: AbortController };
-type Start = (title: string, run: (signal: AbortSignal, report: (progress: Progress) => void) => Promise<void>) => Promise<void>;
+type Start = (title: string, run: (signal: AbortSignal, report: (progress: Progress) => void) => Promise<PartialArchive | void>) => Promise<void>;
 const Downloads = createContext<Start | null>(null);
 
 export function useDownload() {
@@ -30,7 +32,7 @@ function Status({ job, locale, dismiss }: { job: Job; locale: Locale; dismiss: (
     zip: "نجهّز أرشيف ZIP", finish: "نجهّز الملف للحفظ…",
     ready: "أُرسل الملف إلى المتصفح للحفظ", error: "تعذّر التنزيل. حاولوا مجددًا.",
   };
-  const ended = p.stage === "ready" || p.stage === "error";
+  const ended = p.stage === "ready" || p.stage === "error" || p.stage === "partial";
   const measured = "total" in p && p.total > 1 ? p : null;
   // Each document is collected once and processed once. Keep the bar moving
   // forward when the per-stage counter starts over.
@@ -48,7 +50,12 @@ function Status({ job, locale, dismiss }: { job: Job; locale: Locale; dismiss: (
     <div className={styles.body}>
       <strong title={job.title}>{job.title}</strong>
       <div className={styles.caption}>
-        <span role={p.stage === "error" ? "alert" : "status"}>{labels[p.stage]}</span>
+        <span role={p.stage === "error" || p.stage === "partial" ? "alert" : "status"}>
+          {p.stage === "partial" ? (he
+            ? `ב־ZIP נכללו ${p.included} מתוך ${p.included + p.missing.length} קבצים. לא נכללו: ${p.missing.join(", ")}`
+            : `يتضمن ملف ZIP ‏${p.included} من أصل ${p.included + p.missing.length} ملفات. تعذّر إدراج: ${p.missing.join("، ")}`)
+            : labels[p.stage]}
+        </span>
         {measured && <bdi dir="ltr">{measured.count} / {measured.total}</bdi>}
       </div>
       {!ended && <div className={styles.track} role="progressbar" aria-label={labels[p.stage]}
@@ -78,7 +85,11 @@ export function DownloadProvider({ children, locale }: { children: ReactNode; lo
       if (!controller.signal.aborted) setJobs((list) => list.map((job) => job.id === id ? { ...job, progress } : job));
     };
     try {
-      await run(controller.signal, report);
+      const partial = await run(controller.signal, report);
+      if (partial) {
+        report({ stage: "partial", ...partial });
+        return;
+      }
       report({ stage: "ready" });
       setTimeout(() => remove(id), 3500);
     } catch {
