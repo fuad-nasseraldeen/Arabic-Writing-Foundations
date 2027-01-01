@@ -3,7 +3,7 @@
 import { DownloadButton } from "@/components/worksheets/DownloadButton";
 import { OriginalPreview } from "@/components/worksheets/OriginalPreview";
 import Image from "next/image";
-import { BookOpen, BookUser, CakeSlice, PawPrint, Printer, Puzzle, ShoppingBasket, Utensils } from "lucide-react";
+import { BookOpen, BookUser, CakeSlice, Luggage, PawPrint, Printer, Puzzle, ShoppingBasket, Utensils } from "lucide-react";
 import { PageIntro } from "@/components/layout/PageIntro";
 import { PageHomeNavigation } from "@/components/navigation/PageHomeNavigation";
 import { useWorksheetViewer } from "@/components/worksheets/ProtectedWorksheet";
@@ -17,6 +17,7 @@ const icons = {
   "phone-book": BookUser,
   zoo: PawPrint,
   "birthday-invitation": CakeSlice,
+  "travel-suitcase": Luggage,
   bookstore: BookOpen,
   "toy-store": Puzzle,
 };
@@ -28,7 +29,7 @@ export function DailyWritingPage({ locale }: { locale: Locale }) {
     <div className="page-shell container content-page">
       <PageHomeNavigation locale={locale} />
       <PageIntro title={dailyWritingTitle[locale]} eyebrow={he ? "תרגול כתיבה" : "تدريب على الكتابة"}
-        description={he ? "שבע פעילויות לתרגול כתיבה במצבים מוכרים מחיי היום־יום." : "سبعة أنشطة لممارسة الكتابة في مواقف مألوفة من الحياة اليومية. أوراق الأنشطة بالعبرية."} />
+        description={he ? "שמונה פעילויות לתרגול כתיבה במצבים מוכרים מחיי היום־יום." : "ثمانية أنشطة لممارسة الكتابة في مواقف مألوفة من الحياة اليومية. أوراق الأنشطة بالعبرية."} />
       <DownloadButton locale={locale} title={dailyWritingTitle[locale]}
         files={[{ id: "print-group-daily-writing", title: dailyWritingTitle[locale] }]}
         label={he ? "הורדת כל הפעילויות (PDF)" : "تنزيل جميع الأنشطة (PDF)"} />
@@ -41,8 +42,8 @@ export function DailyWritingPage({ locale }: { locale: Locale }) {
             <article className={`cms-card ${styles.card}`} key={id} data-tone={activity.tone}>
               <button type="button" className={`nav-action-control ${styles.preview}`}
                 aria-label={`${he ? "צפייה" : "عرض"} · ${title}`} onClick={() => open(id, title)}>
-                {"original" in activity
-                  ? <Image src={activity.original} width={1414} height={2000} unoptimized alt="" />
+                {"localPdf" in activity
+                  ? <Image src={`/daily-writing/${activity.id}.webp`} width={477} height={674} unoptimized alt="" />
                   : <OriginalPreview id={id} locale={locale} fallback={`/daily-writing/${activity.id}.webp`} />}
               </button>
               <div className={styles.details}>

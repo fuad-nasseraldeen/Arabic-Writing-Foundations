@@ -31,21 +31,26 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   const original = dailyWritingOriginal(id);
-  if (original) return Response.json({ url: original, pdf: false }, { headers });
+  if (original) {
+    const bytes = await readFile(join(process.cwd(), "daily-writing-originals", original));
+    return new Response(new Uint8Array(bytes), { headers: { ...headers, "Content-Type": "application/pdf" } });
+  }
   const locale = new URL(request.url).searchParams.get("locale") === "ar" ? "ar" : "he";
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const storageKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (id.startsWith("print-group-")) {
     const ids = groupPrintDocumentIds(id.slice("print-group-".length));
     if (!ids) return Response.json({ error: "unavailable" }, { status: 404, headers });
-    const paths = ids.map((documentId) => dailyWritingOriginal(documentId) ?? bundledWorksheetPath(documentId, locale));
+    const paths = ids.map((documentId) => dailyWritingOriginal(documentId)
+      ? `/api/worksheets/${documentId}`
+      : bundledWorksheetPath(documentId, locale));
     if (!paths.every((path) => path !== null)) {
       return Response.json({ error: "unavailable" }, { status: 503, headers });
     }
     if (process.env.NODE_ENV === "development" && !storageKey) {
       const documents = ids.map((documentId, index) => ({
-        url: dailyWritingOriginal(documentId) ?? `/api/worksheets/${documentId}?locale=${locale}`,
-        pdf: paths[index].endsWith(".pdf"),
+        url: `/api/worksheets/${documentId}?locale=${locale}`,
+        pdf: paths[index].startsWith("/") || paths[index].endsWith(".pdf"),
       }));
       return Response.json({ documents }, { headers });
     }
@@ -53,7 +58,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const storagePaths = paths.filter((path) => !path.startsWith("/"));
     const { data, error } = await worksheetStorage(supabaseUrl, storageKey).createSignedUrls(storagePaths, expiresIn);
     const urls = new Map(data?.map(({ path, signedUrl }) => [path, signedUrl]));
-    const documents = paths.map((path) => ({ url: path.startsWith("/") ? path : urls.get(path), pdf: path.endsWith(".pdf") }));
+    const documents = paths.map((path) => ({ url: path.startsWith("/") ? path : urls.get(path), pdf: path.startsWith("/") || path.endsWith(".pdf") }));
     if (error || documents.some(({ url }) => !url)) {
       return Response.json({ error: "unavailable" }, { status: 503, headers });
     }
