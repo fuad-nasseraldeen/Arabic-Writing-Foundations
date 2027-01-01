@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { DownloadButton } from "@/components/worksheets/DownloadButton";
 import { normalizeSiteItemForRendering } from "./card-content";
+import { CardFooter } from "./CardFooter";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
@@ -210,10 +211,16 @@ export function ExpandableCardGrid({
       >
         {visible.map((item) => item.id === toolsItemId && !editing ? (
           <article key={item.id} className="cms-card cms-card--interactive drilldown-card mobile-last-card">
-            <Link className="cms-card__surface guidance-entry" href={`/${locale}/resources/tools`}>
-              <h2 className="card-content__title">{local(item, "title", locale)}</h2>
-              <p>{locale === "he" ? "דף תצפית, מצגת סדנה והסבר קצר על העבודה עם המדריך." : "ورقة ملاحظة، وعرض للورشة، وشرح موجز لكيفية استخدام الدليل."}</p>
-              <strong>{locale === "he" ? "3 פריטים" : "٣ عناصر"}</strong>
+            <Link className="cms-card__surface" href={`/${locale}/resources/tools`}>
+              <div className="cms-card__main">
+                <div className="card-content guidance-entry">
+                  <h2 className="card-content__title card-content__space--normal">{local(item, "title", locale)}</h2>
+                  <div className="card-content__block card-content__space--normal">
+                    <p>{locale === "he" ? "הסבר קצר על העבודה עם המדריך, מצגת סדנה ודף תצפית." : "شرح موجز لكيفية استخدام الدليل، وعرض للورشة، وورقة ملاحظة."}</p>
+                  </div>
+                </div>
+              </div>
+              <CardFooter blocks={[]} locale={locale} childCount={3} showItemCount />
             </Link>
           </article>
         ) : (

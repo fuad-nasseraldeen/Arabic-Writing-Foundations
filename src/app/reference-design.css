@@ -8,9 +8,7 @@
 .header .nav-wrap { min-height: 76px; height: auto; padding-block: 12px; gap: 20px; }
 .header .brand { color: #fffdf5; line-height: 1.25; }
 .header .leaf { color: #d9dcb0; }
-.cms-card .guidance-entry { align-items: center; justify-content: center; text-align: center; gap: .8rem; }
-.guidance-entry p { color: #46574f; margin: 0; line-height: 1.6; }
-.guidance-entry strong { font-size: .95rem; color: #204e43; }
+.guidance-entry { text-align: center; }
 .header .desktop-nav { color: #f3f1e5; gap: clamp(10px, 1.6vw, 24px); }
 .header .desktop-nav a { padding: 9px 12px; border: 0; border-radius: 12px; font-weight: 600; }
 .header .desktop-nav a:first-child { color: inherit; }

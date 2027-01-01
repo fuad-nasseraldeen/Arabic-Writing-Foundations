@@ -15,27 +15,27 @@ export default async function Tools({ params }: { params: Promise<{ locale: stri
   const view = he ? "צפייה במצגת" : "عرض الشرائح";
   return <>
     <h1>{he ? "כלים להדרכה" : "أدوات للإرشاد"}</h1>
-    <article className={styles.feature}>
-      <div>
-        <span>{he ? "סדנה יישומית בריפוי בעיסוק · 51 שקופיות" : "ورشة تطبيقية في العلاج الوظيفي · ٥١ شريحة بالعبرية"}</span>
-        <h2><Link href={workshop}>{he ? "ניתוח פעילות של כתיבת אותיות בערבית" : "تحليل نشاط كتابة الحروف العربية"}</Link></h2>
-        <p>{he ? "איך מזהים מה מקשה על ילדים בגילאי 4–7 לכתוב אותיות בערבית, ואיך בוחרים תרגול שמתאים להם?" : "كيف نحدّد ما يصعّب كتابة الحروف العربية على الأطفال من سنّ ٤ إلى ٧ سنوات، وكيف نختار التدريب المناسب لهم؟"}</p>
-        <div className={styles.controls}>
-          <Link href={workshop}><Play size={17} aria-hidden />{view}</Link>
-          <GuidanceDownloads locale={locale} documentId="workshop" />
-          <Link href={`${workshop}?print=1`}><Printer size={16} aria-hidden />{he ? "הדפסה" : "طباعة"}</Link>
-        </div>
-      </div>
-      <Link href={workshop} aria-label={view}>
-        <Image src="/guidance/workshop/1.webp" width={1600} height={900} alt="" unoptimized loading="eager" fetchPriority="high" />
-      </Link>
-    </article>
     <div className={styles.cards}>
       <Link className={styles.card} href={`/${locale}/resources/tools/guide`}>
         <h2>{he ? "איך עובדים עם המדריך?" : "كيف نستخدم الدليل؟"}</h2>
         <p>{he ? "שישה צעדים, מהתצפית ועד ההתקדמות לשלב הבא." : "ست خطوات من الملاحظة حتى الانتقال إلى المرحلة التالية."}</p>
         <strong>{he ? "לקריאה" : "للقراءة"}</strong>
       </Link>
+      <article className={styles.feature}>
+        <div>
+          <span>{he ? "סדנה יישומית בריפוי בעיסוק · 51 שקופיות" : "ورشة تطبيقية في العلاج الوظيفي · ٥١ شريحة بالعبرية"}</span>
+          <h2><Link href={workshop}>{he ? "ניתוח פעילות של כתיבת אותיות בערבית" : "تحليل نشاط كتابة الحروف العربية"}</Link></h2>
+          <p>{he ? "איך מזהים מה מקשה על ילדים בגילאי 4–7 לכתוב אותיות בערבית, ואיך בוחרים תרגול שמתאים להם?" : "كيف نحدّد ما يصعّب كتابة الحروف العربية على الأطفال من سنّ ٤ إلى ٧ سنوات، وكيف نختار التدريب المناسب لهم؟"}</p>
+          <div className={styles.controls}>
+            <Link href={workshop}><Play size={17} aria-hidden />{view}</Link>
+            <GuidanceDownloads locale={locale} documentId="workshop" />
+            <Link href={`${workshop}?print=1`}><Printer size={16} aria-hidden />{he ? "הדפסה" : "طباعة"}</Link>
+          </div>
+        </div>
+        <Link href={workshop} aria-label={view}>
+          <Image src="/guidance/workshop/1.webp" width={1600} height={900} alt="" unoptimized loading="eager" fetchPriority="high" />
+        </Link>
+      </article>
       <article className={styles.card}>
         <h2>{he ? "דף תצפית למרפאים בעיסוק" : "ورقة ملاحظة للمعالجين الوظيفيين"}</h2>
         <p>{he ? "כלי עזר לתצפית על הילד בזמן כתיבה, שמסייע להחליט מאיזה שלב להתחיל." : "أداة لملاحظة الطفل أثناء الكتابة تساعد في اختيار مرحلة البداية. الورقة بالعبرية."}</p>

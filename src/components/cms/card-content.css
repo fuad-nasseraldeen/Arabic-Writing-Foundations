@@ -51,11 +51,10 @@
 .cms-card__admin-controls { display: contents; }
 .cms-card--interactive .cms-card__surface:focus-visible { outline: 3px solid var(--color-accent-border); outline-offset: 3px; }
 .cms-card__footer { display: flex; min-height: 40px; flex: 0 0 40px; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-accent); font-size: var(--text-sm); font-weight: 700; }
-.cms-card__footer-slot { display: inline-flex; min-width: 0; align-items: center; }
-.cms-card__footer-slot--document { justify-content: flex-start; }
-.cms-card__footer-slot--count { justify-content: flex-end; }
+.cms-card__footer:has(.cms-card__document + .cms-card__count) { flex-direction: column; flex-basis: auto; }
+.cms-card__document { min-width: 0; }
 .cms-card__document, .cms-card__count { display: inline-flex; align-items: center; gap: 6px; }
-.cms-card__count { color: var(--color-accent); }
+.cms-card__count { margin-inline: auto; color: var(--color-accent); }
 
 .card-content--density-compact { --card-content-space: 7px; }
 .card-content--density-relaxed { --card-content-space: 18px; }
