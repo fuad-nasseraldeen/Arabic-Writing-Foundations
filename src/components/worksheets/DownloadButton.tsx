@@ -4,16 +4,18 @@ import { Download } from "lucide-react";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { downloadName } from "./DocumentPreview";
+import { useDownload, type Progress } from "./DownloadProgress";
+import { collectFiles } from "./collect-files";
 
 type Source = { id: string; title: string } | { url: string; title: string };
 
-async function readSource(source: Source, locale: Locale) {
+async function readSource(source: Source, locale: Locale, signal: AbortSignal, report?: (p: Progress) => void) {
   if ("id" in source) {
     const { requestWorksheet } = await import("./ProtectedWorksheet");
-    const file = await requestWorksheet(source.id, locale);
+    const file = await requestWorksheet(source.id, locale, signal, report);
     if (typeof file !== "string") return file.blob;
   } else {
-    const response = await fetch(source.url);
+    const response = await fetch(source.url, { signal });
     if (response.ok) {
       const blob = await response.blob();
       if (/^(application\/pdf|image\/(jpeg|webp|png))$/i.test(blob.type)) return blob;
@@ -35,24 +37,49 @@ export function DownloadButton({ locale, title, files, label, className = "outli
   className?: string;
   archive?: boolean;
 }) {
-  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  const [busy, setBusy] = useState(false);
+  const start = useDownload();
   const he = locale === "he";
   async function download() {
-    setState("busy");
-    try {
+    setBusy(true);
+    await start(title, async (signal, report) => {
       let blob: Blob;
       if (archive || files.length > 1) {
-        const { zipSync } = await import("fflate");
-        const entries: Record<string, Uint8Array> = {};
-        for (const [index, source] of files.entries()) {
-          const file = await readSource(source, locale);
-          const name = downloadName(source.title, file.type);
-          entries[`${String(index + 1).padStart(3, "0")}-${name}`] = new Uint8Array(await file.arrayBuffer());
+        const total = files.length;
+        report({ stage: "fetch", count: 0, total });
+        const [{ Zip, ZipPassThrough }, originals] = await Promise.all([
+          import("fflate"),
+          collectFiles(files, (source) => readSource(source, locale, signal),
+            (count) => report({ stage: "fetch", count, total }), signal),
+        ]);
+        const chunks: Blob[] = [];
+        const zip = new Zip((error, data) => {
+          if (error) throw error;
+          chunks.push(new Blob([new Uint8Array(data)]));
+        });
+        for (const [index, file] of originals.entries()) {
+          signal.throwIfAborted();
+          report({ stage: "zip", count: index, total });
+          const name = downloadName(files[index].title, file.type);
+          const entry = new ZipPassThrough(`${String(index + 1).padStart(3, "0")}-${name}`);
+          zip.add(entry);
+          const reader = file.stream().getReader();
+          while (true) {
+            signal.throwIfAborted();
+            const { value, done } = await reader.read();
+            if (done) break;
+            entry.push(value);
+          }
+          entry.push(new Uint8Array(), true);
+          if (index % 4 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
         }
-        blob = new Blob([new Uint8Array(zipSync(entries, { level: 0 }))], { type: "application/zip" });
+        report({ stage: "finish" });
+        zip.end();
+        blob = new Blob(chunks, { type: "application/zip" });
       } else {
-        blob = await readSource(files[0], locale);
+        blob = await readSource(files[0], locale, signal, report);
       }
+      signal.throwIfAborted();
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = downloadName(title, blob.type);
@@ -60,18 +87,13 @@ export function DownloadButton({ locale, title, files, label, className = "outli
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-      setState("idle");
-    } catch {
-      setState("error");
-    }
+    });
+    setBusy(false);
   }
   if (!files.length) return null;
-  return <>
-    <button type="button" className={className} onClick={download} disabled={state === "busy"}
-      aria-busy={state === "busy"} title={title}>
+  return <button type="button" className={className} onClick={download} disabled={busy}
+      aria-busy={busy} title={title}>
       <Download size={17} aria-hidden="true" />
-      {state === "busy" ? (he ? "מכין…" : "جارٍ التحضير…") : label || (he ? "הורדה" : "تنزيل")}
-    </button>
-    {state === "error" && <small role="alert">{he ? "ההורדה נכשלה. נסו שוב." : "تعذّر التنزيل. حاولوا مجددًا."}</small>}
-  </>;
+      {busy ? (he ? "מכין…" : "جارٍ التحضير…") : label || (he ? "הורדה" : "تنزيل")}
+    </button>;
 }

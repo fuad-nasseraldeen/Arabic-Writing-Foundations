@@ -1,8 +1,11 @@
 import { PageSizes, PDFDocument } from "pdf-lib";
+import type { Progress } from "./DownloadProgress";
 
-export async function createGroupPrintPdf(documents: { blob: Blob; pdf: boolean }[]) {
+export async function createGroupPrintPdf(documents: { blob: Blob; pdf: boolean }[], signal?: AbortSignal, report?: (p: Progress) => void) {
   const output = await PDFDocument.create();
-  for (const document of documents) {
+  for (const [count, document] of documents.entries()) {
+    signal?.throwIfAborted();
+    report?.({ stage: "pdf", count, total: documents.length });
     if (document.pdf) {
       const source = await PDFDocument.load(await document.blob.arrayBuffer());
       const pages = await output.copyPages(source, source.getPageIndices());
@@ -21,7 +24,11 @@ export async function createGroupPrintPdf(documents: { blob: Blob; pdf: boolean 
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(bitmap, 0, 0);
 
-      const image = await output.embedJpg(canvas.toDataURL("image/jpeg", 0.95));
+      const jpeg = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image conversion failed")), "image/jpeg", 0.95);
+      });
+      signal?.throwIfAborted();
+      const image = await output.embedJpg(await jpeg.arrayBuffer());
       const [short, long] = PageSizes.A4;
       const [width, height] = image.width <= image.height ? [short, long] : [long, short];
       const page = output.addPage([width, height]);
@@ -32,5 +39,7 @@ export async function createGroupPrintPdf(documents: { blob: Blob; pdf: boolean 
       canvas.width = canvas.height = 0;
     }
   }
+  signal?.throwIfAborted();
+  report?.({ stage: "finish" });
   return new Blob([new Uint8Array(await output.save())], { type: "application/pdf" });
 }

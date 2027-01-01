@@ -6,20 +6,22 @@ import type { Locale } from "@/i18n/config";
 import { DocumentPreview } from "./DocumentPreview";
 import { hapticTap } from "@/lib/haptics";
 import { AUTH_GATE_ENABLED } from "@/lib/feature-flags";
+import type { Progress } from "./DownloadProgress";
+import { collectFiles } from "./collect-files";
 
 type FileResult = { blob: Blob; pdf: boolean } | "login_required" | "unavailable";
 type SignedFile = { url: string; pdf: boolean };
 
-async function loadFile({ url, pdf }: SignedFile) {
-  const response = await fetch(url, { cache: "no-store" });
+async function loadFile({ url, pdf }: SignedFile, signal?: AbortSignal) {
+  const response = await fetch(url, { cache: "no-store", signal });
   if (!response.ok) throw new Error("Document unavailable");
   const blob = await response.blob();
   return { blob: pdf ? new Blob([blob], { type: "application/pdf" }) : blob, pdf };
 }
 
-export async function requestWorksheet(id: string, locale: Locale): Promise<FileResult> {
+export async function requestWorksheet(id: string, locale: Locale, signal?: AbortSignal, report?: (p: Progress) => void): Promise<FileResult> {
   try {
-    const access = await fetch(`/api/worksheets/${encodeURIComponent(id)}?locale=${locale}`, { cache: "no-store" });
+    const access = await fetch(`/api/worksheets/${encodeURIComponent(id)}?locale=${locale}`, { cache: "no-store", signal });
     if (access.status === 401) return AUTH_GATE_ENABLED ? "login_required" : "unavailable";
     if (!access.ok) return "unavailable";
     const type = access.headers.get("Content-Type");
@@ -30,13 +32,16 @@ export async function requestWorksheet(id: string, locale: Locale): Promise<File
     // The same-origin blob also lets us print through the browser's PDF frame.
     const file = await access.json() as SignedFile | { documents: SignedFile[] };
     if ("documents" in file) {
+      const total = file.documents.length;
+      report?.({ stage: "fetch", count: 0, total });
       const [documents, { createGroupPrintPdf }] = await Promise.all([
-        Promise.all(file.documents.map(loadFile)),
+        collectFiles(file.documents, (item) => loadFile(item, signal),
+          (count) => report?.({ stage: "fetch", count, total }), signal),
         import("./group-print-pdf"),
       ]);
-      return { blob: await createGroupPrintPdf(documents), pdf: true };
+      return { blob: await createGroupPrintPdf(documents, signal, report), pdf: true };
     }
-    return await loadFile(file);
+    return await loadFile(file, signal);
   } catch {
     return "unavailable";
   }

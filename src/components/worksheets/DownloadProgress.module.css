@@ -1,0 +1,61 @@
+.shelf {
+  position: fixed;
+  z-index: 95;
+  inset-inline-end: 1rem;
+  bottom: calc(1rem + var(--guide-shortcuts-height, env(safe-area-inset-bottom, 0px)));
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: 48dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  border-radius: 1.1rem;
+  box-shadow: 0 8px 36px #143a302b;
+}
+.shelf:empty { display: none; }
+.notice {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: 1rem .8rem;
+  background: #fffdf7;
+  color: #174a3c;
+  border: 1px solid #d6e2d6;
+  border-radius: 1.1rem;
+  animation: rise .22s ease-out;
+}
+.art {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: #e2eddd;
+}
+.art svg { max-width: 100%; }
+.ink { stroke-dasharray: 70; animation: trace 2.1s ease-in-out infinite; }
+.dot { animation: mark 2.1s ease-in-out infinite; }
+.body { flex: 1; min-width: 0; }
+.body strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.caption { display: flex; gap: .4rem; justify-content: space-between; align-items: center; color: #496359; font-size: .9rem; }
+.caption bdi { flex: none; font-variant-numeric: tabular-nums; font-weight: 700; }
+.notice button { min-height: 44px; min-width: 44px; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
+.notice button:hover { background: #edf2e8; }
+.notice[data-stage="error"] .art { background: #fae5db; color: #98391c; }
+.track { margin-top: .5rem; height: 6px; border-radius: 10px; overflow: hidden; background: #e3e9dc; }
+.fill, .wait { height: 100%; border-radius: inherit; background: #24705c; }
+.fill { transition: width .22s ease; }
+.wait { width: 40%; animation: glide 1.4s ease-in-out infinite alternate; }
+@keyframes glide { to { transform: translateX(-150%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes trace { 0% { stroke-dashoffset: 70; } 62%, 100% { stroke-dashoffset: 0; } }
+@keyframes mark { 0%, 54% { opacity: 0; } 65%, 100% { opacity: 1; } }
+@media (max-width: 520px) {
+  .shelf { bottom: calc(4.75rem + var(--guide-shortcuts-height, env(safe-area-inset-bottom, 0px))); }
+  .notice { gap: .5rem; padding: .8rem .6rem; }
+  .art { width: 2.5rem; height: 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf * { animation: none; transition: none; }
+  .wait { width: 100%; opacity: .45; }
+}
+@media print { .shelf { display: none; } }

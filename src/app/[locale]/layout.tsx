@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Header } from "@/components/layout/Header";
+import { DownloadProvider } from "@/components/worksheets/DownloadProgress";
 import { Footer } from "@/components/layout/Footer";
 import { isLocale, type Locale } from "@/i18n/config";
 import { t } from "@/i18n/dictionaries";
@@ -59,7 +60,9 @@ export default async function LocaleLayout({
         </Suspense>
         <Header locale={locale as Locale} />
         <ScrollToTop />
-        <main id="page-top" tabIndex={-1}>{children}</main>
+        <DownloadProvider locale={locale}>
+          <main id="page-top" tabIndex={-1}>{children}</main>
+        </DownloadProvider>
         <BackToTop locale={locale} />
         <Footer locale={locale as Locale} />
         <Suspense fallback={null}>
