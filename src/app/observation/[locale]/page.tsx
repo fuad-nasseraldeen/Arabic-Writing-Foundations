@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
-import { PrintButton } from "./PrintButton";
+import { PrintPagesButton } from "@/components/pages/PrintPagesButton";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -24,7 +24,7 @@ export default async function Observation({ params }: Props) {
       <div>
         <a href="/guidance/observation.docx" download>Word</a>
         <a href="/guidance/observation.pdf" download>PDF</a>
-        <PrintButton locale={locale} />
+        <PrintPagesButton locale={locale} documentId="observation" />
       </div>
     </header>
     <div id="observation-pages">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPageCms } from "@/lib/cms";
-import { normalizeSiteItemForRendering } from "@/components/cms/card-content";
+import Image from "next/image";
+import { Download, Play, Printer } from "lucide-react";
 import { isLocale } from "@/i18n/config";
 import { ObservationButton } from "@/components/pages/ObservationButton";
 import styles from "./tools.module.css";
@@ -10,12 +10,26 @@ export default async function Tools({ params }: { params: Promise<{ locale: stri
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const he = locale === "he";
-  const { items } = await getPageCms("resources", false);
-  const tools = items.find((item) => !item.parent_id && item.title_he?.trim() === "כלים להדרכה");
-  const workshop = tools && items.find((item) => item.parent_id === tools.id && /סדנ|מצגת|ورشة/.test(item.title_he || item.title_ar || ""));
-  const slides = workshop && normalizeSiteItemForRendering(workshop).blocks.find((block) => block.type === "pdf" && block.media.url);
+  const workshop = `/workshop/${locale}`;
+  const view = he ? "צפייה במצגת" : "عرض الشرائح";
   return <>
     <h1>{he ? "כלים להדרכה" : "أدوات للإرشاد"}</h1>
+    <article className={styles.feature}>
+      <div>
+        <span>{he ? "סדנה יישומית בריפוי בעיסוק · 51 שקופיות" : "ورشة تطبيقية في العلاج الوظيفي · ٥١ شريحة بالعبرية"}</span>
+        <h2><Link href={workshop}>{he ? "ניתוח פעילות של כתיבת אותיות בערבית" : "تحليل نشاط كتابة الحروف العربية"}</Link></h2>
+        <p>{he ? "איך מזהים מה מקשה על ילדים בגילאי 4–7 לכתוב אותיות בערבית, ואיך בוחרים תרגול שמתאים להם?" : "كيف نحدّد ما يصعّب كتابة الحروف العربية على الأطفال من سنّ ٤ إلى ٧ سنوات، وكيف نختار التدريب المناسب لهم؟"}</p>
+        <div className={styles.controls}>
+          <Link href={workshop}><Play size={17} aria-hidden />{view}</Link>
+          <a href="/guidance/workshop.pptx" download><Download size={16} aria-hidden />PowerPoint</a>
+          <a href="/guidance/workshop.pdf" download><Download size={16} aria-hidden />PDF</a>
+          <Link href={`${workshop}?print=1`}><Printer size={16} aria-hidden />{he ? "הדפסה" : "طباعة"}</Link>
+        </div>
+      </div>
+      <Link href={workshop} aria-label={view}>
+        <Image src="/guidance/workshop/1.webp" width={1600} height={900} alt="" unoptimized loading="eager" fetchPriority="high" />
+      </Link>
+    </article>
     <div className={styles.cards}>
       <Link className={styles.card} href={`/${locale}/resources/tools/guide`}>
         <h2>{he ? "איך עובדים עם המדריך?" : "كيف نستخدم الدليل؟"}</h2>
@@ -30,13 +44,6 @@ export default async function Tools({ params }: { params: Promise<{ locale: stri
           <span aria-hidden="true">|</span>
           <ObservationButton locale={locale} print label={he ? "הדפסה" : "طباعة"} />
         </div>
-      </article>
-      <article className={styles.card}>
-        <h2>{he ? "סדנה יישומית למרפאים בעיסוק" : "ورشة تطبيقية للمعالجين الوظيفيين"}</h2>
-        <p>{he ? "מצגת בנושא קדם־כתיבה וכתיבת אותיות בערבית, לגילאי 4–7." : "عرض حول مهارات ما قبل الكتابة وكتابة الحروف العربية للأطفال من عمر ٤ إلى ٧ سنوات."}</p>
-        {slides?.type === "pdf"
-          ? <a href={slides.media.url} target="_blank" rel="noreferrer">{he ? "צפייה במצגת" : "عرض الشرائح"}</a>
-          : <small>{he ? "המצגת עדיין לא זמינה" : "العرض غير متاح حاليًا"}</small>}
       </article>
     </div>
   </>;

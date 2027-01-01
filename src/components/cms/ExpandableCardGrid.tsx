@@ -109,6 +109,7 @@ export function ExpandableCardGrid({
     const files: { title: string; url: string }[] = [];
     if (toolsItemId && (!current || current.id === toolsItemId)) {
       files.push({ title: locale === "he" ? "דף תצפית" : "ورقة الملاحظة", url: "/guidance/observation.pdf" });
+      files.push({ title: locale === "he" ? "ניתוח פעילות של כתיבת אותיות בערבית" : "تحليل نشاط كتابة الحروف العربية", url: "/guidance/workshop.pdf" });
     }
     const visited = new Set<string>();
     function collect(item: SiteItem) {
