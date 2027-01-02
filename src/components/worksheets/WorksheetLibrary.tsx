@@ -31,19 +31,25 @@ type FilterPanelProps = {
   locale: Locale;
   groups: FilterGroup[];
   resultCount: number;
+  query: string;
+  onQuery: (value: string) => void;
   selectedFor: (group: FilterGroup) => string;
   onOption: (group: FilterGroup, key: string) => void;
   onClear: () => void;
   hasActiveFilters: boolean;
 };
 
-function FilterPanel({ locale, groups, resultCount, selectedFor, onOption, onClear, hasActiveFilters }: FilterPanelProps) {
+function FilterPanel({ locale, groups, resultCount, query, onQuery, selectedFor, onOption, onClear, hasActiveFilters }: FilterPanelProps) {
   /* Optimistic UI: the chosen value shows immediately, before the URL
      state round-trips back into the list. */
   const [pending, setPending] = useState<Record<string, string>>({});
   const valueFor = (group: FilterGroup) => pending[group.key] ?? selectedFor(group);
   return (
     <section className={styles.filterPanel} aria-label={text(locale, "סינון דפי עבודה", "تصفية أوراق العمل")}>
+      <label className={styles.searchField}>
+        {text(locale, "חיפוש לפי שם או מטרה", "بحث حسب الاسم أو الهدف")}
+        <input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder={text(locale, "למשל: גשם, חיזוק, מספריים…", "مثال: مطر، تقوية، مقص…")} />
+      </label>
       <div className={styles.discoveryFilters}>
         {groups.map((group) => (
           <label key={group.id}>
@@ -66,6 +72,7 @@ function FilterPanel({ locale, groups, resultCount, selectedFor, onOption, onCle
 export function WorksheetLibrary({ locale, data }: { locale: Locale; data: WorksheetLibraryData; isAdmin: boolean }) {
   const { isAdmin } = useCmsAdmin(); const editing = useCmsEditMode(); const params = useSearchParams(); const pathname = usePathname();
   const [editor, setEditor] = useState<Worksheet | "new" | null>(null);
+  const [query, setQuery] = useState("");
   const { open, viewer } = useWorksheetViewer(locale);
   const [confirm, setConfirm] = useState<Worksheet | null>(null);
   const [deleteFile, setDeleteFile] = useState(true);
@@ -83,6 +90,11 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
   };
   const filtered = useMemo(() => data.worksheets.filter((worksheet) => {
     if (locale === "ar" && (worksheet.sourceLocale === "he" || !worksheet.title_ar?.trim() || !worksheet.has_file)) return false;
+    const needle = query.trim().toLowerCase();
+    if (needle) {
+      const haystack = [localized(worksheet, "title", locale), localized(worksheet, "description", locale), localized(worksheet, "therapeutic_goal", locale)].join(" ").toLowerCase();
+      if (!haystack.includes(needle)) return false;
+    }
     const ids = data.worksheetOptionIds[worksheet.id] || [];
     return groups.every((group) => {
       const key = params.get(group.key);
@@ -109,13 +121,14 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
       a.sort_order - b.sort_order ||
       localized(a, "title", locale).localeCompare(localized(b, "title", locale), locale)
     );
-  }), [data, groups, params, locale]);
+  }), [data, groups, params, locale, query]);
   const clearFilters = () => {
+    setQuery("");
     const next = new URLSearchParams(params.toString());
     groups.forEach(({ key }) => next.delete(key));
     setParams(next);
   };
-  const hasActiveFilters = groups.some((group) => Boolean(selectedFor(group)));
+  const hasActiveFilters = groups.some((group) => Boolean(selectedFor(group))) || Boolean(query.trim());
   const deleteCurrent = async () => { if (!confirm) return; const form = new FormData(); form.set("id", confirm.id); if (deleteFile) form.set("delete_file", "on"); await deleteWorksheet(locale, form); setConfirm(null); };
   return (
     <div className={`page-shell container ${styles.library}`}>
@@ -126,7 +139,7 @@ export function WorksheetLibrary({ locale, data }: { locale: Locale; data: Works
       ) : (
         <p className="access-note"><b>{text(locale, "פתוח לכולם:", "مفتوح للجميع:")}</b>{text(locale, "כל ההדרכה המקצועית ודפי העבודה — צפייה, הורדה והדפסה בלי התחברות.", "كل الإرشاد المهني وأوراق العمل — عرض وتنزيل وطباعة دون تسجيل دخول.")}</p>
       )}
-      <FilterPanel locale={locale} groups={groups} resultCount={filtered.length} selectedFor={selectedFor} onOption={setGroup} onClear={clearFilters} hasActiveFilters={hasActiveFilters} />
+      <FilterPanel locale={locale} groups={groups} resultCount={filtered.length} query={query} onQuery={setQuery} selectedFor={selectedFor} onOption={setGroup} onClear={clearFilters} hasActiveFilters={hasActiveFilters} />
       <div className={styles.resultBar}><select aria-label={text(locale, "מיון דפי עבודה", "ترتيب أوراق العمل")} value={params.get("sort") || "pedagogical"} onChange={(event) => { const next = new URLSearchParams(params.toString()); if (event.target.value === "pedagogical") next.delete("sort"); else next.set("sort", event.target.value); setParams(next); }}><option value="pedagogical">{text(locale, "לפי סדר הלמידה", "حسب تسلسل التعلّم")}</option><option value="newest">{text(locale, "החדשים ביותר", "الأحدث")}</option><option value="oldest">{text(locale, "הישנים ביותר", "الأقدم")}</option><option value="alpha">{text(locale, "א-ב", "أ-ي")}</option></select></div>
       <div className={styles.grid} style={{ "--desktop-columns": data.columns } as CSSProperties}>
         {filtered.map((worksheet) => {

@@ -105,7 +105,51 @@ export function MovementMotif({
     >
       {/* ruled baseline every motif writes on */}
       <path className="movement-motif__baseline" d="M6 46h56" strokeWidth="1.4" />
-      {paths[group]}
+      <g className="movement-motif__draw">{paths[group]}</g>
+    </svg>
+  );
+}
+
+/**
+ * Hero writing animation (gsap/anatomy idea, implemented with plain
+ * SVG + CSS so no external skill or library is needed): the letter ب
+ * is traced right-to-left along a dotted path, a moving pencil dot
+ * follows the stroke, and the nuqta lands last. Reduced-motion users
+ * get the static dotted tracing sheet (see app-feel.css).
+ */
+export function HeroWritingAnimation() {
+  const stroke = "M238 92c0 52-34 86-78 86s-78-34-78-86";
+  return (
+    <svg
+      className="hero-write"
+      viewBox="0 0 320 260"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* ruled notebook lines */}
+      <path className="hero-write__rule" d="M24 72h272M24 132h272M24 192h272" />
+      {/* large ghost letterform behind the tracing path */}
+      <text className="hero-write__glyph" x="160" y="178" textAnchor="middle" lang="ar">
+        ب
+      </text>
+      {/* dotted tracing guide */}
+      <path className="hero-write__guide" d={stroke} />
+      {/* solid stroke that draws itself over the guide */}
+      <path className="hero-write__stroke" d={stroke} pathLength={100} />
+      {/* start marker: where the hand begins */}
+      <circle className="hero-write__start" cx="238" cy="92" r="13" />
+      <text className="hero-write__start-label" x="238" y="97" textAnchor="middle">
+        1
+      </text>
+      {/* direction arrow at the end of the stroke */}
+      <path className="hero-write__arrow" d="M82 92l-9 14m9-14 13 7" />
+      {/* the nuqta (dot) lands after the bowl */}
+      <circle className="hero-write__nuqta" cx="160" cy="222" r="8" />
+      {/* moving pencil dot following the stroke */}
+      <circle className="hero-write__pencil" r="7">
+        <animateMotion dur="4.6s" repeatCount="indefinite" path={stroke} />
+      </circle>
     </svg>
   );
 }
@@ -137,6 +181,11 @@ export function MovementGroupStrip({ locale }: { locale: Locale }) {
             <span className="group-tile__name">{he ? group.he : group.ar}</span>
             <span className="group-tile__letters" lang="ar">
               {group.letters}
+            </span>
+            <span className="group-tile__flow" aria-hidden="true">
+              <i className="group-tile__flow-start">1</i>
+              <i className="group-tile__flow-line" />
+              <i className="group-tile__flow-end">←</i>
             </span>
           </Link>
         ))}

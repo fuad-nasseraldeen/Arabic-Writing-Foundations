@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, NotebookPen } from "lucide-react";
-import { MovementGroupStrip, MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
+import { HeroWritingAnimation, MovementGroupStrip, MovementMotif, type MovementGroupId } from "@/components/design/MovementMotif";
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import { t } from "@/i18n/dictionaries";
@@ -94,8 +94,8 @@ export async function LocalizedHome({
           <div className="hero-art" aria-hidden="true">
             <i className="branch a">❧</i>
             <i className="branch b">❧</i>
-            <div className="paper paper-one">
-              <svg className="hero-letter" viewBox="0 0 160 180"><text x="80" y="105" textAnchor="middle">ب</text></svg>
+            <div className="paper paper-one paper-one--writing">
+              <HeroWritingAnimation />
             </div>
             <div className="paper paper-two">
               <svg className="hero-letter" viewBox="0 0 160 180"><text x="80" y="105" textAnchor="middle">غ</text></svg>
